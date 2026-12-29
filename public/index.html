@@ -71,6 +71,8 @@ body.tv{overflow:hidden;background:#17193b}.tv nav{display:none}.tv #msg{positio
 #rech{display:flex;flex-wrap:wrap;gap:.6em;margin:.7em 0}#rech>*{display:flex;align-items:center;min-height:48px;font-size:max(16px,1.2em);font-weight:600;padding:.4em 1em;border:.12em solid #17193b;border-radius:.5em;color:#17193b;text-decoration:none;background:none}#rech .fort{background:#17193b;color:#fff}
 #recb{flex:1;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:1.2em 2.5em;font-size:1.15em}#recb section{flex:2 1 20em;min-width:0}#recb section:first-child{flex-grow:1}#recb p{font-size:1.3em;max-width:34em}
 #recb ul{margin:0}#recb li{border-color:rgba(23,25,59,.22);padding:0}#recb li button{width:100%;text-align:left;border:0;border-radius:0;padding:.45em 0;min-height:48px;font-size:1.3em;font-weight:400;color:inherit;overflow-wrap:anywhere}#recb [aria-pressed=true]{text-decoration:line-through;opacity:.6}
+#retour{position:fixed;inset:auto 0 0;z-index:9;height:110px;display:flex;gap:14px;padding:14px;background:#17193b}#retour[hidden]{display:none}
+#retour button{flex:1;border:0;border-radius:12px;background:#ffd146;color:#17193b;font-size:26px;font-weight:700}#retour #revoir{flex:none;background:none;color:#fff;border:2px solid #8b92c9;font-size:20px}
 #rec :focus-visible{outline-color:#17193b}
 #tv.nuit{filter:brightness(.55)}
 @media(orientation:portrait){#tv{font-size:clamp(13px,min(2.5vw,1.6vh),64px)}.tvg{grid-template:"m m" minmax(0,1.3fr) "r t" minmax(0,1fr) "r d" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}#tv header{flex-wrap:wrap}}
@@ -198,7 +200,8 @@ dialog .bar{margin-top:20px}
     <section class="mint" style="grid-area:t"><h2>À ne pas oublier</h2><div class="tvl" id="tvt"></div></section>
     <section class="blue" style="grid-area:d"><h2>Prochain départ</h2><div id="tvd"></div></section>
   </div>
-  <div id="rec" role="dialog" aria-labelledby="rect" hidden><h2 id="rect"></h2><div id="rech"></div><div id="recb"></div></div></div></section>
+  <div id="rec" role="dialog" aria-labelledby="rect" hidden><h2 id="rect"></h2><div id="rech"></div><div id="recb"></div></div>
+  <div id="retour" hidden><button id="refermer">Fermer la recette</button><button id="revoir">Revoir la recette</button></div></div></section>
 </main>
 
 <dialog id="dlg" aria-labelledby="dlgt"><form id="dform"><h3 id="dlgt"></h3><div id="dfields"></div><div class="bar"><button type="button" class="txt" id="ddel">Supprimer</button><div><button type="button" id="dcancel">Annuler</button><button class="go">Enregistrer</button></div></div></form></dialog>
@@ -646,6 +649,20 @@ $$('[data-q]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const k=f.dataset.q,
   const v=k==='people'?{name}:k==='meals'?{name,url,ing:'',done:false,week:plus(monday(today()),week*7),at:Date.now()}:k==='shop'?{name,done:false,at:Date.now()}:k==='tasks'?{name,done:false,cat:kc||'Autre',due:$('q-taskdue').value,who:$('q-taskwho').value.trim()}:{name,done:false,trip,cat:tc||'Divers',who:pp==='-'?'':pp,n:Date.now()};
   if(put(k,uid(),v)){i.value='';if(k==='tasks')$('q-taskdue').value=$('q-taskwho').value='';i.focus()}});
 
+/* recette d'un autre site, ouverte depuis le salon : une fenêtre qui laisse voir le bouton de retour */
+let fen=null,plein=false,cachee=false;
+const finFen=()=>{try{fen?.close()}catch{}fen=null;cachee=false;$('retour').hidden=true};
+document.addEventListener('click',e=>{const a=e.target.closest('#tv a.voir,#rech a');if(!a||window.claude?.use)return; // en ligne : lien ordinaire
+  finFen();plein=!!document.fullscreenElement;
+  try{fen=window.open('','recette',`popup,left=${screen.availLeft||0},top=${screen.availTop||0},width=${screen.availWidth},height=${Math.max(320,screen.availHeight-110)}`)}catch{}
+  // on garde le lien entre les deux fenêtres : sans lui, le navigateur interdit de refermer celle-ci
+  if(!fen)return; // fenêtre refusée : le lien s'ouvre dans un onglet
+  e.preventDefault();try{fen.resizeTo(screen.availWidth,screen.availHeight-110);fen.moveTo(screen.availLeft||0,screen.availTop||0)}catch{} // cadre de la fenêtre compris
+  fen.location.replace(a.href);$('retour').hidden=false});
+$('refermer').onclick=()=>{finFen();if(plein)document.documentElement.requestFullscreen?.().catch(()=>{})};
+$('revoir').onclick=()=>{try{fen?.focus()}catch{}};
+setInterval(()=>{if(fen?.closed)finFen()},700);
+document.addEventListener('visibilitychange',()=>{if(!fen)return;if(document.hidden)cachee=true;else if(cachee)finFen()}); // tablette : revenir ici referme l'onglet
 addEventListener('keydown',e=>{if(e.key==='Escape'&&rec)ACT.rec({dataset:{id:''}})});
 addEventListener('hashchange',()=>{rec='';render();scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});

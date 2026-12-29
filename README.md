@@ -33,6 +33,8 @@ Sur l'écran, ouvre `http://ADRESSE-DU-SERVEUR:8080/salon` puis touche « Plein 
 tamise de 22 h à 7 h et permet de cocher si l'écran est tactile. Règle l'appareil pour qu'il ne se mette pas en veille.
 Une tablette, un mini PC ou un Raspberry Pi conviennent mieux que le navigateur intégré d'une télé, souvent trop ancien.
 Touche le nom d'un plat pour ouvrir sa recette en grand : ingrédients et étapes saisis dans Repas, et lien vers la recette d'origine.
+Celle-ci s'ouvre dans une fenêtre qui laisse visible un bouton « Fermer la recette ». Sur une tablette, c'est un onglet : reviens avec le
+bouton Retour.
 
 Sur un Raspberry Pi ou un PC avec Chromium : `chromium --kiosk http://ADRESSE-DU-SERVEUR:8080/salon`.
 
