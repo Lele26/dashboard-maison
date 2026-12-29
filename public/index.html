@@ -93,7 +93,9 @@ li .late{color:var(--late)!important;font-weight:600}
 .per{display:block!important}.per p{color:var(--soft);margin-top:4px}
 .dayb h4{margin:0;font:600 18px/1.2 Gabarito,sans-serif}.dayb h4 button{border:0;padding:6px 4px;font:inherit;text-align:left}.dayb h4 button:hover{text-decoration:underline}.dayb.now h4 button{background:var(--yellow);color:var(--dark);padding-inline:10px}
 .dayb .empty{padding:4px}.tick:disabled{cursor:default;opacity:.45}
-.who{flex:none;width:auto;max-width:38%;padding-inline:8px;text-overflow:ellipsis}
+.who{flex:none;max-width:38%;padding-inline:12px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who.set{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+.pick{border:0;padding:0;margin:14px 0 0}.pick legend{font-weight:600;padding:0}.pick .chips{margin-top:6px}.pick .chips button{font-weight:400}
+.lab{font-weight:600;margin-top:16px}
 .days{border:0;padding:0;margin:14px 0 0}.days legend{font-weight:600;padding:0}.days div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:4px}
 dialog .days label{margin:0;position:relative}.days input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
 .days span{display:grid;place-items:center;min-height:44px;margin:0;border:1.5px solid var(--soft);border-radius:10px;font-size:14px}
@@ -167,8 +169,10 @@ dialog .bar{margin-top:20px}
   <header class="head blue"><div class="w"><div><h2>Départs</h2><p>Une liste par voyage, valise et maison à fermer comprises.</p></div><svg data-pic="departs"></svg></div></header>
   <div class="w body">
     <div><div class="bar"><h3>Mes voyages</h3><button class="go" data-a="new" data-k="trips">Préparer un départ</button></div><div id="trips" style="margin-top:14px"></div></div>
-    <div id="trip" hidden><div class="bar"><h3 id="tripname"></h3><div><button data-a="edit" data-k="trips" id="tripedit">Modifier</button><button data-a="extra" id="tripextra">Ajouter photo, ordi et lecture</button><button data-a="uncheck">Tout décocher</button></div></div>
-      <form class="quick" data-q="items"><input id="q-item" aria-label="Affaire à emporter" placeholder="Ajouter une affaire" required maxlength="120" autocomplete="off"><select id="q-itemcat" class="s" aria-label="Catégorie"></select><button class="go">Ajouter</button></form>
+    <div id="trip" hidden> <div class="bar"><h3 id="tripname"></h3><div><button data-a="bag">Ajouter une valise</button><button data-a="edit" data-k="trips" id="tripedit">Modifier</button><button data-a="extra" id="tripextra">Ajouter photo, ordi et lecture</button><button data-a="uncheck">Tout décocher</button></div></div>
+      <p class="lab">Pour qui</p><div class="chips" id="tripwho"></div>
+      <p class="lab">Catégorie</p><div class="chips" id="tripcat"></div>
+      <form class="quick" data-q="items"><input id="q-item" aria-label="Affaire à emporter" required maxlength="120" autocomplete="off"><button class="go">Ajouter</button></form>
       <div class="cats" id="items"></div></div>
   </div>
 </section>
@@ -184,6 +188,8 @@ dialog .bar{margin-top:20px}
 </main>
 
 <dialog id="dlg" aria-labelledby="dlgt"><form id="dform"><h3 id="dlgt"></h3><div id="dfields"></div><div class="bar"><button type="button" class="txt" id="ddel">Supprimer</button><div><button type="button" id="dcancel">Annuler</button><button class="go">Enregistrer</button></div></div></form></dialog>
+<dialog id="wdlg" aria-labelledby="wt"><h3 id="wt"></h3><div class="chips" id="wlist"></div>
+<form id="wform"><label>Nouvelle personne<input id="wname" maxlength="40" placeholder="Prénom" autocomplete="off"></label><div class="bar"><button type="button" id="wcancel">Annuler</button><button class="go">Ajouter</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button class="txt" id="undo">Annuler</button></div>
 <datalist id="people"></datalist><datalist id="places"></datalist><datalist id="dishes"></datalist>
 
@@ -254,7 +260,7 @@ const EVERY=[['j','Certains jours de la semaine'],[1,'Tous les jours'],[2,'Tous 
 const IDEAS=JSON.parse($('corvees').textContent);
 const STARTERS=IDEAS.flatMap(g=>g[1]);
 const WD=[[1,'lun','lundi'],[2,'mar','mardi'],[3,'mer','mercredi'],[4,'jeu','jeudi'],[5,'ven','vendredi'],[6,'sam','samedi'],[0,'dim','dimanche']];
-const CATS=['Vêtements','Toilette','Papiers et argent','Électronique','Matériel photo','Lecture','Activités','Enfants','Animal','Avant de fermer la maison'];
+const CATS=['Vêtements','Toilette','Papiers et argent','Électronique','Matériel photo','Lecture','Activités','Enfants','Animal','Divers','Avant de fermer la maison'];
 const BASE={'Vêtements':['Sous-vêtements*','Chaussettes*','Hauts*','Pantalons','Pyjama','Pull ou veste','Chaussures confortables'],'Toilette':['Brosse à dents et dentifrice','Shampoing et savon','Déodorant','Médicaments'],'Papiers et argent':['Pièce d\'identité','Carte bancaire','Billets et réservations','Carte Vitale'],'Électronique':['Téléphone et chargeur','Écouteurs','Batterie externe','Ordinateur et chargeur','Souris','Disque dur de sauvegarde','Adaptateur ou multiprise'],
  'Matériel photo':['Boîtiers','Objectifs','Batteries chargées','Chargeur de batteries','Cartes mémoire vidées','Lecteur de cartes','Trépied','Filtres et pare-soleil','Kit de nettoyage','Sac photo et housse de pluie'],
  'Lecture':['Livres en cours et suivants','Liseuse et son câble','Lampe de lecture'],'Avant de fermer la maison':['Vider les poubelles','Jeter ce qui va périmer','Baisser le chauffage','Fermer fenêtres et volets','Arroser les plantes','Fermer la porte à clé']};
@@ -262,6 +268,8 @@ const KINDS={base:['Classique',{}],plage:['Plage',{'Vêtements':['Maillot de bai
 // proposés aussi pour les voyages créés avant leur ajout
 const EXTRA=[...['Ordinateur et chargeur','Souris','Disque dur de sauvegarde','Adaptateur ou multiprise'].map(n=>['Électronique',n]),...['Matériel photo','Lecture'].flatMap(c=>BASE[c].map(n=>[c,n]))];
 const missing=id=>{const a=list('items').filter(x=>x.trip===id).map(x=>x.name);return EXTRA.filter(e=>!a.includes(e[1]))};
+// dans la valise de chacun ; le reste est commun
+const PERSO=(c,n)=>['Vêtements','Toilette','Lecture'].includes(c)||['Pièce d\'identité','Carte bancaire','Carte Vitale','Téléphone et chargeur','Écouteurs'].includes(n);
 const KID=['Doudou','Vêtements de rechange','Jeux pour le trajet','Goûter et gourde','Carnet de santé'],PET=['Croquettes','Gamelles','Laisse ou caisse de transport','Carnet de vaccination'];
 
 /* ---------- illustrations ---------- */
@@ -285,7 +293,8 @@ function put(c,id,v){ // v = null pour supprimer
   if(v)D[c][id]=v;else delete D[c][id];
   if(!db){saveLocal();later();return true}
   const p=c+'/'+id,job={v};pending[p]=job;later();
-  chain=chain.then(()=>v?db.doc(p).set(v):db.doc(p).delete()).then(()=>{if(pending[p]===job)delete pending[p]},()=>{
+  const go=n=>(v?db.doc(p).set(v):db.doc(p).delete()).catch(e=>{if(!n)throw e;return new Promise(r=>setTimeout(r,1200)).then(()=>go(n-1))});
+  chain=chain.then(()=>go(2)).then(()=>{if(pending[p]===job)delete pending[p]},()=>{
     if(pending[p]===job){delete pending[p];if(old)D[c][id]=old;else delete D[c][id];later()}toast(FAIL)});
   return true;
 }
@@ -335,6 +344,7 @@ function change(t,edits){ // [[collection,id,valeur]]
 }
 
 /* ---------- affichage ---------- */
+let pp='',tc=''; // voyage : personne ('' tout, '-' commun) et catégorie affichées
 let trip=null,week=0,person='',dlg=null,cv='jour',cn=0; // cv : affichage du ménage, cn : décalage en jours, semaines ou mois
 try{const v=localStorage.getItem('maison-vue');if(['jour','semaine','mois','toutes'].includes(v))cv=v}catch{}
 const setView=v=>{cv=v;cn=0;try{localStorage.setItem('maison-vue',v)}catch{}};
@@ -344,7 +354,7 @@ const due=c=>daily(c)?(c.last>=today()?plus(today(),1):today()):c.days?.length?n
 const rhythm=c=>{const n=WD.filter(w=>c.days?.includes(w[0])).map(w=>w[2]);return n.length===7?'tous les jours':n.length?'le '+(n.length>1?n.slice(0,-1).join(', le ')+' et le ':'')+n.at(-1):(EVERY.find(e=>e[0]==c.every)||[0,`Tous les ${c.every} jours`])[1].toLowerCase()};
 const monday=s=>plus(s,-((day(s).getDay()+6)%7));
 const mealsOf=w=>list('meals').filter(m=>(m.week||monday(m.id.slice(0,10)))===w).sort((a,b)=>!!a.done-!!b.done||(a.at||0)-(b.at||0)); // sans week : ancien format jour-repas
-const people=()=>[...new Set([...list('people'),...list('chores').map(x=>({name:x.who})),...list('tasks').map(x=>({name:x.who}))].map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+const people=()=>[...new Set([...list('people'),...list('chores').map(x=>({name:x.who})),...list('tasks').map(x=>({name:x.who})),...list('items').map(x=>({name:x.who}))].map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
 const addPerson=n=>n&&!list('people').some(p=>p.name===n)?[['people',uid(),{name:n}]]:[];
 const addShop=t=>{const have=new Set(list('shop').filter(x=>!x.done).map(x=>x.name.toLowerCase()));
   return (t||'').split('\n').map(x=>x.trim()).filter(x=>x&&!have.has(x.toLowerCase())&&have.add(x.toLowerCase())).map((name,i)=>['shop',uid(),{name,done:false,at:Date.now()+i}])};
@@ -413,7 +423,7 @@ function render(){
   const mine=x=>!person||x.who===person,opt=a=>[...new Set(a.filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
   $$('[data-people]').forEach(e=>set(e,ppl.length?['',...ppl].map(p=>`<button data-a="who" data-id="${esc(p)}" aria-pressed="${p===person}">${esc(p||'Tout le monde')}</button>`).join(''):''));
   set('people',opt(ppl));set('places',opt([...ch.map(c=>c.room),...STARTERS.map(s=>s[1])]));set('dishes',opt(list('meals').map(m=>m.name)));
-  const whoSel=c=>`<select class="who" data-a="assign" data-id="${esc(c.id)}" aria-label="Qui s'occupe de : ${esc(c.name)}"><option value="">Qui ?</option>${ppl.map(p=>`<option ${p===c.who?'selected':''}>${esc(p)}</option>`).join('')}<option value="+">Nouvelle personne…</option></select>`;
+  const whoSel=(c,k='chores')=>`<button class="who ${c.who?'set':''}" data-a="assign" data-k="${k}" data-id="${esc(c.id)}" aria-label="${esc(c.name)} : ${c.who?esc(c.who)+', changer':'attribuer à une personne'}">${esc(c.who||(k==='items'?'Commun':'Qui ?'))}</button>`;
   set('family',ul(ppl.map(p=>{const n=ch.filter(c=>c.who===p).length;return `<li><span style="flex:1;padding:7px 4px"><strong>${esc(p)}</strong><small>${n?pl(n,'corvée attribuée','corvées attribuées'):'Aucune corvée attribuée'}</small></span><button class="txt" data-a="rmperson" data-id="${esc(p)}">Retirer</button></li>`}))||empty('Ajoute les prénoms de la maison pour leur attribuer des corvées.'));
 
   /* ménage */
@@ -463,7 +473,13 @@ function render(){
   $('trip').hidden=!trip;
   if(trip){const T=D.trips[trip],it=list('items').filter(x=>x.trip===trip);
     $('tripname').textContent=T.name+(T.date?', '+fmt(T.date,{day:'numeric',month:'long'})+(T.back?' au '+fmt(T.back,{day:'numeric',month:'long'}):''):'');$('tripedit').dataset.id=trip;$('tripextra').hidden=!missing(trip).length;
-    set('items',[...new Set([...CATS,...it.map(x=>x.cat)])].map(c=>{const a=it.filter(x=>x.cat===c).sort((p,q)=>(p.n||0)-(q.n||0));return a.length?`<section><h3>${esc(c)}</h3>${ul(a.map(x=>row('items',x)))}</section>`:''}).join('')||empty('Cette liste est vide. Ajoute une première affaire ci-dessus.'))}
+    const names=people(),cats=[...new Set([...CATS,...it.map(x=>x.cat)])];if(pp&&pp!=='-'&&!names.includes(pp))pp='';
+    const forP=(x,p)=>!p||(p==='-'?!x.who:x.who===p),nb=a=>a.length?` ${a.filter(x=>x.done).length}/${a.length}`:'';
+    set('tripwho',[['','Tout'],['-','Commun'],...names.map(p=>[p,p])].map(([p,l])=>`<button data-a="tripwho" data-id="${esc(p)}" aria-pressed="${p===pp}">${esc(l)}${nb(it.filter(x=>forP(x,p)))}</button>`).join(''));
+    set('tripcat',['',...cats].map(c=>`<button data-a="tripcat" data-id="${esc(c)}" aria-pressed="${c===tc}">${esc(c||'Toutes')}</button>`).join(''));
+    $('q-item').placeholder=`Ajouter dans ${tc||'Divers'}${pp&&pp!=='-'?', pour '+pp:''}`;
+    const seen=it.filter(x=>forP(x,pp)&&(!tc||x.cat===tc));
+    set('items',cats.map(c=>{const a=seen.filter(x=>x.cat===c).sort((p,q)=>(p.who||'').localeCompare(q.who||'','fr')||(p.n||0)-(q.n||0));return a.length?`<section><h3>${esc(c)}</h3>${ul(a.map(x=>row('items',x,'','',whoSel(x,'items'))))}</section>`:''}).join('')||empty(it.length?'Rien ici pour l\'instant. Ajoute une affaire ci-dessus.':'Cette liste est vide. Ajoute une première affaire ci-dessus.'))}
 }
 
 /* ---------- fenêtre d'ajout et de modification ---------- */
@@ -473,42 +489,47 @@ const FORMS={
  tasks:{t:['Nouvelle tâche','Modifier la tâche'],f:[['name','Tâche','text'],['due','Pour le','date'],['who','Qui s\'en charge','who','people']]},
  people:{t:['Nouvelle personne',''],f:[['name','Prénom','text']]},
  shop:{t:['Nouvel article','Modifier l\'article'],f:[['name','Article','text']]},
- items:{t:['Nouvelle affaire','Modifier l\'affaire'],f:[['name','Affaire','text'],['cat','Catégorie','select',CATS.map(c=>[c,c])]]},
+ items:{t:['Nouvelle affaire','Modifier l\'affaire'],f:[['name','Affaire','text'],['who','Dans la valise de (vide : commun)','who'],['cat','Catégorie','select',CATS.map(c=>[c,c])]]},
  meals:{t:['Nouveau plat','Modifier le plat'],f:[['name','Plat','text','dishes'],['ing','Ingrédients, un par ligne','area'],['toshop','Ajouter ces ingrédients aux courses','check']]},
- trips:{t:['Préparer un départ','Modifier le voyage'],f:[['name','Destination ou nom du voyage','text'],['date','Départ','date'],['back','Retour','date'],['kind','Type de voyage','select',kindOpts,1],['kid','Avec des enfants','check',0,1],['pet','Avec un animal','check',0,1]]}};
-function openDlg(k,id,vals,isNew=!D[k][id],target){
-  const F=FORMS[k],v=vals||{...F.d,...D[k][id]};dlg={k,id,isNew,target};
+ trips:{t:['Préparer un départ','Modifier le voyage'],f:[['name','Destination ou nom du voyage','text'],['date','Départ','date'],['back','Retour','date'],['kind','Type de voyage','select',kindOpts,1],['folk','Qui part ?','folk',0,1],['kid','Avec des enfants','check',0,1],['pet','Avec un animal','check',0,1]]}};
+function openDlg(k,id,vals,isNew=!D[k][id]){
+  const F=FORMS[k],v=vals||{...F.d,...D[k][id]};dlg={k,id,isNew};
   if(!vals&&v.days?.length){v.every='j';v.days.forEach(d=>v['j'+d]=true)}
   $('dlgt').textContent=F.t[isNew?0:1];$('ddel').hidden=isNew;
   $('dfields').innerHTML=F.f.filter(f=>!f[4]||isNew).map(([n,l,ty,o])=>{const i=`id="d-${n}" name="${n}"`,x=v[n]??'';
     if(ty==='days')return `<fieldset class="days" id="d-days"><legend>${l}</legend><div>${WD.map(([d,a,b])=>`<label><input type="checkbox" id="d-j${d}" name="j${d}" aria-label="${b}" ${v['j'+d]?'checked':''}><span aria-hidden="true">${a}</span></label>`).join('')}</div></fieldset>`;
+    if(ty==='select'){const cur=o.some(a=>String(a[0])===String(x))?x:o[0][0];return `<fieldset class="pick"><legend>${l}</legend><input type="hidden" ${i} value="${esc(cur)}"><div class="chips">${o.map(([a,b])=>`<button type="button" data-a="choose" data-id="d-${n}" data-n="${esc(a)}" aria-pressed="${String(a)===String(cur)}">${esc(b)}</button>`).join('')}</div></fieldset>`}
+    if(ty==='folk')return `<fieldset class="pick"><legend>${l}</legend>${people().map((p,j)=>`<label class="chk"><input type="checkbox" id="d-p${j}" name="p:${esc(p)}" ${v['p:'+p]===false?'':'checked'}>${esc(p)}</label>`).join('')}<label style="margin-top:6px">${people().length?'Autre prénom':'Prénom'}<input id="d-pnew" name="pnew" value="${esc(v.pnew||'')}" maxlength="40" autocomplete="off"></label></fieldset>`;
     if(ty==='who')return `<label>${l}<input ${i} value="${esc(x)}" list="people" maxlength="40" placeholder="Prénom" autocomplete="off"></label><div class="chips">${people().map(p=>`<button type="button" data-a="pick" data-id="${esc(p)}">${esc(p)}</button>`).join('')}</div>`;
     return ty==='check'?`<label class="chk"><input type="checkbox" ${i} ${x===true||(x===''&&n==='toshop'&&!v.ing)?'checked':''}>${l}</label>`:
-    `<label>${l}${ty==='select'?`<select ${i}>${o.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(x)?'selected':''}>${esc(b)}</option>`).join('')}</select>`:ty==='area'?`<textarea ${i} rows="4" maxlength="1500">${esc(x)}</textarea>`:`<input ${i} type="${ty}" value="${esc(x)}" ${n==='name'?'required':''} ${o?`list="${o}"`:''} maxlength="160" autocomplete="off">`}</label>`}).join('');
+    `<label>${l}${ty==='area'?`<textarea ${i} rows="4" maxlength="1500">${esc(x)}</textarea>`:`<input ${i} type="${ty}" value="${esc(x)}" ${n==='name'?'required':''} ${o?`list="${o}"`:''} maxlength="160" autocomplete="off">`}</label>`}).join('');
   if(k==='chores'){const f=()=>$('d-days').hidden=$('d-every').value!=='j';$('d-every').onchange=f;f()}
   if(!$('dlg').open)$('dlg').showModal();if(isNew)$('d-name').focus();
 }
+// affaires d'un voyage : perso (valise de p) ou communes ; une étoile = une par jour, 10 au plus
+const bagOf=(id,T,p,perso)=>{const nd=T.date&&T.back?Math.min(10,Math.round((day(T.back)-day(T.date))/864e5)+1):0,plus1=KINDS[T.kind]?.[1]||{};
+  return CATS.flatMap(cat=>[...(BASE[cat]||[]),...(plus1[cat]||[])].filter(x=>PERSO(cat,x)===perso).map(x=>[cat,x])).map(([cat,x],n)=>['items',uid(),{trip:id,cat,n,done:false,who:p,name:x.endsWith('*')?x.slice(0,-1)+(nd?' x '+nd:''):x}])};
 const vals=()=>Object.fromEntries([...$('dfields').querySelectorAll('[name]')].map(e=>[e.name,e.type==='checkbox'?e.checked:e.value.trim()]));
 $('dlg').addEventListener('close',()=>dlg=null);
 $('dcancel').onclick=()=>$('dlg').close();
 $('ddel').onclick=()=>{const {k,id}=dlg,e=[[k,id,null]];if(k==='trips')list('items').filter(x=>x.trip===id).forEach(x=>e.push(['items',x.id,null]));$('dlg').close();change('Supprimé.',e)};
-$('dform').onsubmit=e=>{e.preventDefault();if(!dlg)return;const {k,id,isNew,target}=dlg,v=vals();
+$('dform').onsubmit=e=>{e.preventDefault();if(!dlg)return;const {k,id,isNew}=dlg,v=vals();
   if(!v.name){$('d-name').focus();return}
   if(k==='trips'&&v.date&&v.back&&v.back<v.date){$('d-back').setCustomValidity('Le retour doit être après le départ.');$('d-back').reportValidity();$('d-back').oninput=()=>$('d-back').setCustomValidity('');return}
   if(!ready){toast('Les données se chargent encore, réessaie dans un instant.');return}
-  const {toshop,kind,kid,pet,...o}=v,was=D[k][id]||{};
+  const {toshop,kind,kid,pet,pnew,...o}=v,was=D[k][id]||{};
+  const folk=[...new Set([...Object.keys(o).filter(x=>x.startsWith('p:')).filter(x=>{const y=o[x];delete o[x];return y}).map(x=>x.slice(2)),pnew].filter(Boolean))];
   if(k==='chores'){const ds=o.every==='j'?WD.map(w=>w[0]).filter(d=>o['j'+d]):[];WD.forEach(w=>delete o['j'+w[0]]);
     if(o.every==='j'&&!ds.length){toast('Choisis au moins un jour.');$('d-j1').focus();return}
     o.every=ds.length?7:+o.every;o.days=ds;
     if(String(ds)!==String(was.days||[])||o.last!==(was.last||'')){o.doneFor='';o.prev=null;o.from=today()}}
   const ed=[[k,id,{...was,...o}],...addPerson(o.who)];
-  if(target&&D.chores[target])ed.push(['chores',target,{...D.chores[target],who:v.name}]);
   if(k==='people'&&people().includes(v.name))ed.shift();
   if(k==='meals'&&toshop)ed.push(...addShop(v.ing));
-  if(k==='trips'&&isNew){trip=id;const nd=v.date&&v.back?Math.min(10,Math.round((day(v.back)-day(v.date))/864e5)+1):0;let n=0;
-    const add=(cat,a)=>(a||[]).forEach(x=>ed.push(['items',uid(),{trip:id,cat,n:n++,done:false,name:x.endsWith('*')?x.slice(0,-1)+(nd?' x '+nd:''):x}]));
-    if(KINDS[kind][1])CATS.forEach(c=>{add(c,BASE[c]);add(c,KINDS[kind][1][c])});
-    if(kid)add('Enfants',KID);if(pet)add('Animal',PET)}
+  if(k==='trips'&&isNew){trip=id;pp=tc='';let n=0;const add=(cat,a)=>(a||[]).forEach(name=>ed.push(['items',uid(),{trip:id,cat,n:n++,done:false,name,who:''}]));
+    folk.forEach(p=>ed.push(...addPerson(p)));
+    if(KINDS[kind][1]){ed.push(...(folk.length?folk:['']).flatMap(p=>bagOf(id,{...o,kind},p,true)),...bagOf(id,{...o,kind},'',false))}
+    if(kid)add('Enfants',KID);if(pet)add('Animal',PET);ed[0][2].kind=kind}
   $('dlg').close();change(isNew?'Ajouté.':'Modifié.',ed)};
 
 /* ---------- actions ---------- */
@@ -517,12 +538,17 @@ const newChore=s=>['chores',uid(),{name:s[0],room:s[1],every:s[2],who:'',last:''
 const ACT={
  new:b=>openDlg(b.dataset.k,uid(),b.dataset.n?{every:+b.dataset.n}:undefined,true),
  edit:b=>openDlg(b.dataset.k,b.dataset.id),
- assign:()=>{},
+ assign:b=>openWho({k:b.dataset.k,id:b.dataset.id}),
+ give:b=>give(b.dataset.id),
+ bag:()=>openWho({bag:trip}),
+ tripwho:b=>{pp=b.dataset.id;render()},
+ tripcat:b=>{tc=b.dataset.id;render()},
+ choose:b=>{const i=$(b.dataset.id);i.value=b.dataset.n;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));i.dispatchEvent(new Event('change'))},
  view:b=>{setView(b.dataset.id);render()},
  per:b=>{const n=+b.dataset.n;cn=n?cn+n:0;render()},
  goday:b=>{setView('jour');cn=gap(b.dataset.id);render();$('views').scrollIntoView({block:'center'})},
  pick:b=>{$('d-who').value=b.dataset.id},
- rmperson:b=>{const p=b.dataset.id;change(`${p} ne participe plus. Ses corvées et tâches sont à réattribuer.`,[...list('people').filter(x=>x.name===p).map(x=>['people',x.id,null]),...['chores','tasks'].flatMap(k=>list(k).filter(x=>x.who===p).map(({id,...x})=>[k,id,{...x,who:''}]))])},
+ rmperson:b=>{const p=b.dataset.id;change(`${p} ne participe plus. Ses corvées et tâches sont à réattribuer.`,[...list('people').filter(x=>x.name===p).map(x=>['people',x.id,null]),...['chores','tasks','items'].flatMap(k=>list(k).filter(x=>x.who===p).map(({id,...x})=>[k,id,{...x,who:''}]))])},
  carry:()=>{const w=plus(monday(today()),week*7);change('Plats repris.',mealsOf(plus(w,-7)).filter(m=>!m.done).map(({id,...m})=>['meals',id,{...m,week:w}]))},
  again:b=>{const m=D.meals[b.dataset.id];if(m)change(m.ing?'Plat ajouté, ingrédients mis dans les courses.':'Plat ajouté.',[['meals',uid(),{name:m.name,ing:m.ing||'',week:plus(monday(today()),week*7),done:false,at:Date.now()}],...addShop(m.ing)])},
  tick:b=>{const {k,id}=b.dataset,x=D[k][id];if(!x)return;
@@ -534,7 +560,7 @@ const ACT={
  startall:b=>change('Corvées ajoutées.',(b.dataset.n==='all'?STARTERS:IDEAS[b.dataset.n][1]).filter(s=>!list('chores').some(c=>c.name===s[0])).map(newChore)),
  week:b=>{week=+b.dataset.n?week+ +b.dataset.n:0;render()},
  who:b=>{person=b.dataset.id;render()},
- trip:b=>{trip=b.dataset.id;if(b.dataset.go)location.hash='departs';render()},
+ trip:b=>{trip=b.dataset.id;pp=tc='';if(b.dataset.go)location.hash='departs';render()},
  clear:b=>{const a=list(b.dataset.k).filter(x=>x.done);if(a.length)change('Liste nettoyée.',a.map(x=>[b.dataset.k,x.id,null]))},
  extra:()=>change('Affaires ajoutées.',missing(trip).map(([cat,name],i)=>['items',uid(),{trip,cat,name,done:false,n:Date.now()+i}])),
  uncheck:()=>{const a=list('items').filter(x=>x.trip===trip&&x.done);if(a.length)change('Tout est décoché.',a.map(({id,...x})=>['items',id,{...x,done:false}]))},
@@ -543,15 +569,19 @@ const ACT={
      else{const x=document.createElement('textarea');x.value=a.join('\n');x.style.cssText='position:fixed;opacity:0';document.body.append(x);x.select();const ok=document.execCommand('copy');x.remove();if(!ok)throw 0} // http sur le réseau local
      toast('Liste copiée.')}catch{toast('La copie est bloquée par le navigateur.')}}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)ACT[b.dataset.a](b)});
-document.addEventListener('change',e=>{const s=e.target;if(s.dataset.a!=='assign')return;const id=s.dataset.id,c=D.chores[id];if(!c)return;
-  if(s.value==='+'){s.value=c.who||'';openDlg('people',uid(),null,true,id)}
-  else change(s.value?`Attribué à ${s.value}.`:'Corvée à réattribuer.',[['chores',id,{...c,who:s.value}]])});
+let wfor=null; // ce qui attend une personne : {k,id} pour attribuer, {bag} pour créer une valise
+function openWho(f){wfor=f;const x=f.bag?null:D[f.k][f.id];if(!f.bag&&!x)return;$('wt').textContent=f.bag?'Une valise pour qui ?':x.name;$('wname').value='';
+  $('wlist').innerHTML=[...(f.bag?[]:['']),...people()].map(p=>`<button data-a="give" data-id="${esc(p)}" aria-pressed="${!f.bag&&(x.who||'')===p}">${esc(p||(f.k==='items'?'Commun':'Personne'))}</button>`).join('');$('wdlg').showModal()}
+function give(p){const f=wfor;$('wdlg').close();if(f.bag){change(`Valise de ${p} ajoutée.`,[...bagOf(f.bag,D.trips[f.bag],p,true),...addPerson(p)]);pp=p;return later()}
+  const x=D[f.k][f.id];if(x)change(p?`Attribué à ${p}.`:f.k==='items'?'Affaire commune.':'Corvée à réattribuer.',[[f.k,f.id,{...x,who:p}],...addPerson(p)])}
+$('wcancel').onclick=()=>$('wdlg').close();
+$('wform').onsubmit=e=>{e.preventDefault();const n=$('wname').value.trim();if(n)give(people().find(p=>p.toLowerCase()===n.toLowerCase())||n);else $('wname').focus()};
 $$('[data-q]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const k=f.dataset.q,i=f.querySelector('input'),name=i.value.trim();if(!name)return;
   if(k==='people'&&people().includes(name)){toast(`${name} est déjà dans la liste.`);return}
   if(k==='tasks')addPerson($('q-taskwho').value.trim()).forEach(e=>put(...e));
-  const v=k==='people'?{name}:k==='meals'?{name,ing:'',done:false,week:plus(monday(today()),week*7),at:Date.now()}:k==='shop'?{name,done:false,at:Date.now()}:k==='tasks'?{name,done:false,due:$('q-taskdue').value,who:$('q-taskwho').value.trim()}:{name,done:false,trip,cat:$('q-itemcat').value,n:Date.now()};
+  const v=k==='people'?{name}:k==='meals'?{name,ing:'',done:false,week:plus(monday(today()),week*7),at:Date.now()}:k==='shop'?{name,done:false,at:Date.now()}:k==='tasks'?{name,done:false,due:$('q-taskdue').value,who:$('q-taskwho').value.trim()}:{name,done:false,trip,cat:tc||'Divers',who:pp==='-'?'':pp,n:Date.now()};
   if(put(k,uid(),v)){i.value='';if(k==='tasks')$('q-taskdue').value=$('q-taskwho').value='';i.focus()}});
-$('q-itemcat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 function clock(){const d=new Date(),h=d.getHours();$('clock').textContent=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('tvdate').textContent=fmt(today(),{weekday:'long',day:'numeric',month:'long'});$('tv').classList.toggle('nuit',h>=22||h<7)}
@@ -565,7 +595,7 @@ let shown=today();setInterval(()=>{if(shown!==today()){shown=today();render()}},
 /* ---------- démarrage, avec reprise de la saisie en cours ---------- */
 const start=s=>{s=s||{};trip=s.trip||null;week=s.week||0;person=s.person||'';if(s.cv){cv=s.cv;cn=s.cn||0}
   Object.entries(s.q||{}).forEach(([i,v])=>{if($(i)&&v)$(i).value=v});
-  render();if(s.dlg&&FORMS[s.dlg.k])openDlg(s.dlg.k,s.dlg.id,s.dlg.v,s.dlg.isNew,s.dlg.target);connect()};
+  render();if(s.dlg&&FORMS[s.dlg.k])openDlg(s.dlg.k,s.dlg.id,s.dlg.v,s.dlg.isNew);connect()};
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({trip,week,person,cv,cn,q:Object.fromEntries($$('[id^=q-]').map(e=>[e.id,e.value])),dlg:dlg&&{...dlg,v:vals()}}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
