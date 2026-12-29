@@ -64,6 +64,15 @@ def ajouter_chat_et_robot(corvees):
             corvees["v2-" + ident] = c
 
 
+def alleger(corvees):
+    """Retire deux corvées jugées inutiles et passe les gamelles à une fois par semaine."""
+    for ident, c in list(corvees.items()):
+        if c.get("name") in ("Aérer les pièces", "Brosser le chat"):
+            del corvees[ident]
+        elif c.get("name") == "Laver les gamelles et changer l'eau" and c.get("every") == 1:
+            corvees[ident] = {**c, "every": 7, "days": [6], "from": date.today().isoformat(), "doneFor": ""}
+
+
 class Donnees:
     """Données en mémoire, écrites sur le disque à chaque changement."""
 
@@ -82,8 +91,10 @@ class Donnees:
             if not self.tout["chores"]:
                 self.tout["chores"] = corvees_de_base()
             self._ecrire(self.tout)
-        elif not lu.get("chat_et_robot"):
-            ajouter_chat_et_robot(self.tout["chores"])
+        elif not lu.get("litiere_surtout"):
+            if not lu.get("chat_et_robot"):
+                ajouter_chat_et_robot(self.tout["chores"])
+            alleger(self.tout["chores"])
             self._ecrire(self.tout)
 
     def _ecrire(self, tout):
@@ -96,7 +107,7 @@ class Donnees:
                 vieux.unlink()
         temp = self.dossier / "maison.json.tmp"
         with open(temp, "w", encoding="utf-8") as f:
-            json.dump({**tout, "corvees_creees": True, "chat_et_robot": True}, f, ensure_ascii=False, indent=1)
+            json.dump({**tout, "corvees_creees": True, "chat_et_robot": True, "litiere_surtout": True}, f, ensure_ascii=False, indent=1)
             f.flush()
             os.fsync(f.fileno())
         os.replace(temp, self.fichier)
