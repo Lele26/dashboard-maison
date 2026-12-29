@@ -263,16 +263,16 @@ const IDEAS=JSON.parse($('corvees').textContent);
 const STARTERS=IDEAS.flatMap(g=>g[1]);
 const WD=[[1,'lun','lundi'],[2,'mar','mardi'],[3,'mer','mercredi'],[4,'jeu','jeudi'],[5,'ven','vendredi'],[6,'sam','samedi'],[0,'dim','dimanche']];
 const CATS=['Vêtements','Toilette','Papiers et argent','Électronique','Matériel photo','Lecture','Activités','Enfants','Animal','Divers','Avant de fermer la maison'];
-const BASE={'Vêtements':['Sous-vêtements*','Chaussettes*','Hauts*','Pantalons','Pyjama','Pull ou veste','Chaussures confortables'],'Toilette':['Brosse à dents','Déodorant','Dentifrice','Shampoing et gel douche','Médicaments'],'Papiers et argent':['Pièce d\'identité','Carte bancaire','Billets et réservations','Carte Vitale'],'Électronique':['Téléphone et chargeur','Casque audio','Batterie externe','Ordinateur et chargeur','Souris','Disque dur de sauvegarde','Adaptateur ou multiprise'],
- 'Matériel photo':['Boîtiers','Objectifs','Batteries chargées','Chargeur de batteries','Cartes mémoire vidées','Lecteur de cartes','Trépied','Filtres et pare-soleil','Kit de nettoyage','Sac photo et housse de pluie'],
+const BASE={'Vêtements':['Sous-vêtements*','Chaussettes*','Hauts*','Pantalons','Pyjama','Pull ou veste','Chaussures confortables'],'Toilette':['Brosse à dents','Déodorant','Dentifrice','Shampoing et gel douche','Médicaments'],'Papiers et argent':['Pièce d\'identité','Carte bancaire','Billets et réservations','Carte Vitale'],'Électronique':['Téléphone et chargeur','Casque audio','Batterie externe','PC portable','Chargeur du PC portable','Souris','Disque dur de sauvegarde','Adaptateur ou multiprise'],
+ 'Matériel photo':['Appareil photo','Objectifs','Batteries photo chargées','Chargeur de batteries','Cartes mémoire vidées','Lecteur de cartes','Trépied','Filtres et pare-soleil','Kit de nettoyage','Sac photo et housse de pluie'],
  'Lecture':['Livres papier'],'Avant de fermer la maison':['Vider les poubelles','Jeter ce qui va périmer','Baisser le chauffage','Fermer fenêtres et volets','Arroser les plantes','Fermer la porte à clé']};
 const TCAT=['Maison','Papiers et factures','Rendez-vous','Bricolage','Chat','Photo et ordi','Achats','Autre'];
 const KINDS={base:['Classique',{}],plage:['Plage',{'Vêtements':['Maillot de bain','Chapeau','Sandales'],'Toilette':['Crème solaire'],'Activités':['Serviette de plage','Lunettes de soleil']}],ski:['Montagne ou ski',{'Vêtements':['Veste et pantalon de ski','Gants et bonnet','Sous-couches chaudes','Grosses chaussettes'],'Toilette':['Crème solaire','Baume à lèvres'],'Activités':['Masque de ski','Forfaits']}],camping:['Camping',{'Activités':['Tente et sardines','Sac de couchage','Matelas','Lampe frontale','Réchaud et popote','Couteau multifonction'],'Toilette':['Anti-moustique','Trousse de secours']}],travail:['Déplacement pro',{'Vêtements':['Tenue de travail','Chaussures habillées'],'Papiers et argent':['Documents de réunion']}],vide:['Liste vide',null]};
 // proposés aussi pour les voyages créés avant leur ajout
-const EXTRA=[...['Ordinateur et chargeur','Souris','Disque dur de sauvegarde','Adaptateur ou multiprise'].map(n=>['Électronique',n]),...['Matériel photo','Lecture'].flatMap(c=>BASE[c].map(n=>[c,n]))];
+const EXTRA=[...['PC portable','Chargeur du PC portable','Souris','Disque dur de sauvegarde','Adaptateur ou multiprise'].map(n=>['Électronique',n]),...['Matériel photo','Lecture'].flatMap(c=>BASE[c].map(n=>[c,n]))];
 const missing=id=>{const a=list('items').filter(x=>x.trip===id),f=tripFolk(id);return EXTRA.flatMap(([c,n])=>(f.length&&PERSO(c,n)?f:['']).filter(p=>!a.some(x=>x.name===n&&(!p||x.who===p))).map(who=>[c,n,who]))};
 // dans la valise de chacun ; le reste est commun
-const PERSO=(c,n)=>c==='Vêtements'||['Brosse à dents','Déodorant','Livres papier','Pièce d\'identité','Carte bancaire','Carte Vitale','Téléphone et chargeur','Casque audio'].includes(n);
+const PERSO=(c,n)=>c==='Vêtements'||['Brosse à dents','Déodorant','Livres papier','Pièce d\'identité','Carte bancaire','Carte Vitale','Téléphone et chargeur','Casque audio','PC portable','Appareil photo','Batteries photo chargées','Chargeur de batteries'].includes(n);
 const KID=['Doudou','Vêtements de rechange','Jeux pour le trajet','Goûter et gourde','Carnet de santé'],PET=['Croquettes','Gamelles','Laisse ou caisse de transport','Carnet de vaccination'];
 
 /* ---------- illustrations ---------- */
@@ -530,8 +530,8 @@ function refolk(id,T,folk){const all=list('items').filter(x=>x.trip===id),old=tr
     else if(T.kind!=='vide')ed.push(...bagOf(id,T,p,true))});
   all.filter(x=>x.who&&!folk.includes(x.who)).forEach(x=>ed.push(['items',x.id,null]));return ed}
 // affaires d'un voyage : perso (valise de p) ou communes ; une étoile = une par jour, 10 au plus
-const bagOf=(id,T,p,perso)=>{const nd=T.date&&T.back?Math.min(10,Math.round((day(T.back)-day(T.date))/864e5)+1):0,plus1=KINDS[T.kind]?.[1]||{};
-  return CATS.flatMap(cat=>[...(BASE[cat]||[]),...(plus1[cat]||[])].filter(x=>PERSO(cat,x)===perso).map(x=>[cat,x])).map(([cat,x],n)=>['items',uid(),{trip:id,cat,n,done:false,who:p,name:x.endsWith('*')?x.slice(0,-1)+(nd?' x '+nd:''):x}]).concat(perso&&p?usual(p).map(([cat,name],i)=>['items',uid(),{trip:id,cat,n:100+i,done:false,who:p,name}]):[])};
+const bagOf=(id,T,p,perso)=>{const nd=T.date&&T.back?Math.min(10,Math.round((day(T.back)-day(T.date))/864e5)+1):0,plus1=KINDS[T.kind]?.[1]||{},taken=perso?[]:tripFolk(id).concat(T.folk||[]).flatMap(q=>usual(q).map(e=>e[1]));
+  return CATS.flatMap(cat=>[...(BASE[cat]||[]),...(plus1[cat]||[])].filter(x=>PERSO(cat,x)===perso&&!taken.includes(x)).map(x=>[cat,x])).map(([cat,x],n)=>['items',uid(),{trip:id,cat,n,done:false,who:p,name:x.endsWith('*')?x.slice(0,-1)+(nd?' x '+nd:''):x}]).concat(perso&&p?usual(p).filter(([cat,name])=>!PERSO(cat,name)||![...(BASE[cat]||[]),...(plus1[cat]||[])].some(x=>x.replace('*','')===name)).map(([cat,name],i)=>['items',uid(),{trip:id,cat,n:100+i,done:false,who:p,name}]):[])};
 const vals=()=>Object.fromEntries([...$('dfields').querySelectorAll('[name]')].map(e=>[e.name,e.type==='checkbox'?e.checked:e.value.trim()]));
 $('dlg').addEventListener('close',()=>dlg=null);
 $('dfields').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='d-pnew'&&e.target.value.trim()){e.preventDefault();ACT.addfolk()}});
@@ -559,7 +559,7 @@ $('dform').onsubmit=e=>{e.preventDefault();if(!dlg)return;const {k,id,isNew}=dlg
   if(k==='trips'){ed[0][2].folk=folk;if(!isNew){ed.push(...folk.flatMap(addPerson),...refolk(id,ed[0][2],folk));pp=''}}
   if(k==='trips'&&isNew){trip=id;pp=tc='';let n=0;const add=(cat,a)=>(a||[]).forEach(name=>ed.push(['items',uid(),{trip:id,cat,n:n++,done:false,name,who:''}]));
     folk.forEach(p=>ed.push(...addPerson(p)));
-    if(KINDS[kind][1]){ed.push(...(folk.length?folk:['']).flatMap(p=>bagOf(id,{...o,kind},p,true)),...bagOf(id,{...o,kind},'',false))}
+    if(KINDS[kind][1]){ed.push(...(folk.length?folk:['']).flatMap(p=>bagOf(id,{...o,kind},p,true)),...bagOf(id,{...o,kind,folk},'',false))}
     if(kid)add('Enfants',KID);if(pet)add('Animal',PET);ed[0][2].kind=kind}
   $('dlg').close();change(isNew?'Ajouté.':'Modifié.',ed)};
 
