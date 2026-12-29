@@ -44,11 +44,24 @@ def corvees_de_base():
     corvees = {}
     for _, liste in groupes:
         for rang, (nom, piece, tous_les, *jour) in enumerate(liste):
-            decalage = rang * 3 + 1 if tous_les == 30 else 0  # celles du mois sont étalées
+            decalage = rang * 2 + 1 if tous_les == 30 else 0  # celles du mois sont étalées
             corvees[f"base-{len(corvees)}"] = {
                 "name": nom, "room": piece, "every": tous_les, "who": "", "last": "", "days": jour,
                 "from": (date.today() + timedelta(days=decalage)).isoformat()}
     return corvees
+
+
+def ajouter_chat_et_robot(corvees):
+    """Complète une liste créée avant l'ajout du chat et de l'aspirateur robot."""
+    presents = {c.get("name") for c in corvees.values()}
+    for ident, nom in (("base-2", "Passer un coup de balai"), ("base-11", "Passer l'aspirateur")):
+        c = corvees.get(ident, {})
+        if c.get("name") == nom and not c.get("last") and not c.get("who"):  # jamais utilisée
+            del corvees[ident]
+    for ident, c in corvees_de_base().items():
+        nouveau = c["room"] in ("Chat", "Aspirateur robot") or "robot" in c["name"] or "poils" in c["name"] or "coins" in c["name"]
+        if nouveau and c["name"] not in presents:
+            corvees["v2-" + ident] = c
 
 
 class Donnees:
@@ -69,6 +82,9 @@ class Donnees:
             if not self.tout["chores"]:
                 self.tout["chores"] = corvees_de_base()
             self._ecrire(self.tout)
+        elif not lu.get("chat_et_robot"):
+            ajouter_chat_et_robot(self.tout["chores"])
+            self._ecrire(self.tout)
 
     def _ecrire(self, tout):
         copies = self.dossier / "sauvegardes"
@@ -80,7 +96,7 @@ class Donnees:
                 vieux.unlink()
         temp = self.dossier / "maison.json.tmp"
         with open(temp, "w", encoding="utf-8") as f:
-            json.dump({**tout, "corvees_creees": True}, f, ensure_ascii=False, indent=1)
+            json.dump({**tout, "corvees_creees": True, "chat_et_robot": True}, f, ensure_ascii=False, indent=1)
             f.flush()
             os.fsync(f.fileno())
         os.replace(temp, self.fichier)
@@ -171,6 +187,8 @@ class Requete(BaseHTTPRequestHandler):
             self.repondre(200, {"app": "maison"})
         elif chemin == "/api/events" and self.command == "GET":
             self.evenements()
+        elif chemin == "/salon":  # adresse courte à taper sur l'écran du salon
+            self.repondre(302, Location="/#salon")
         elif chemin == "/favicon.ico":
             self.repondre(204)
         else:

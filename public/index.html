@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tableau de bord maison</title>
-<meta name="claude:search" content="Tableau de bord de la maison, en français : ménage récurrent réparti entre les personnes, liste de plats pour la semaine, liste de courses, tâches à faire et listes de valise avant un départ. On coche, ajoute, modifie et planifie. L'accueil est une maison colorée vue en coupe, une pièce par rubrique. Autres noms : planning familial, organiseur de foyer, home dashboard, checklist de voyage.">
+<meta name="claude:search" content="Tableau de bord de la maison, en français : ménage récurrent réparti entre les personnes, liste de plats pour la semaine, liste de courses, tâches à faire et listes de valise avant un départ. On coche, ajoute, modifie et planifie. L'accueil est une maison colorée vue en coupe ; un affichage plein écran sert d'écran mural au salon. Autres noms : planning familial, organiseur de foyer, home dashboard, checklist de voyage.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@600;700&display=swap">
 <style>
@@ -43,7 +43,29 @@ button.txt{border-color:transparent;padding-inline:8px;text-decoration:underline
 .room span{display:block;line-height:1.25}.room svg{display:block;width:100%;height:clamp(84px,14vw,130px);margin-top:8px}
 .room:hover b{text-decoration:underline}
 .yellow{background:var(--yellow)}.pink{background:var(--pink)}.mint{background:var(--mint)}.blue{background:var(--blue);color:#fff}
+.tvlink{display:inline-flex;align-items:center;min-height:44px;padding:9px 16px;border:1.5px solid var(--soft);border-radius:10px;color:inherit;font-weight:600;text-decoration:none}
 .ground{height:18px;background:var(--dark)}
+/* écran du salon : couleurs en dur, pour les navigateurs de télé anciens */
+body.tv{overflow:hidden;background:#17193b}.tv nav{display:none}.tv #msg{position:fixed;inset:auto 0 0;z-index:8}
+#tv{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:.6em;padding:.6em;background:#17193b;color:#17193b;font-size:14px;font-size:clamp(13px,min(1.55vw,2.7vh),64px);line-height:1.3}
+#tv header{display:flex;align-items:center;gap:1.2em;color:#fff;padding:0 .5em}
+#clock{font:700 4em/1 Gabarito,sans-serif;font-variant-numeric:tabular-nums}#tvdate{font-size:1.7em;flex:1}
+#tv header button,#tv header a{color:#fff;border:1.5px solid #8b92c9;border-radius:.5em;background:none;padding:.5em .8em;font-size:max(14px,.75em);font-weight:600;text-decoration:none;min-height:44px;display:flex;align-items:center}
+#tv header :focus-visible{outline-color:#fff}
+.tvg{display:grid;gap:.6em;grid-template:"m r t" minmax(0,1.15fr) "m r d" minmax(0,1fr)/minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}
+.tvg>section{display:flex;flex-direction:column;padding:.9em 1em;border-radius:.5em;overflow:hidden;min-height:0}
+.tvg h2{font-size:1.75em;display:flex;justify-content:space-between;align-items:baseline;gap:.5em}.tvg h2 small{font:600 .55em Figtree,sans-serif}
+.tvl{flex:1;min-height:0;overflow:hidden;margin-top:.5em}.tvl ul{margin:0}.tvl li{border-color:rgba(23,25,59,.22);padding:0}
+.tvl button,.tvl .ln{display:flex;align-items:center;gap:.6em;width:100%;border:0;border-radius:0;padding:.38em 0;text-align:left;font-size:1.15em;font-weight:600;min-height:2.2em;color:inherit}
+.tvl i{flex:none;width:1.15em;height:1.15em;border:.12em solid;border-radius:.3em}.tvl b{flex:1;font-weight:600;overflow-wrap:anywhere}
+.tvl em{flex:none;font-style:normal;font-size:.8em;background:#17193b;color:#fff;border-radius:1em;padding:.15em .7em}.tvl .w8{font-weight:400;font-size:.85em}.tvl .hot{color:#a11a0a;font-weight:600}
+.tvl b small{display:block;font-weight:400;font-size:.85em}.tvl .more,.tvl .none{font-size:1.1em;padding:.4em 0}
+#tvs{border-top:.12em solid;padding-top:.5em;margin-top:.4em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:none}
+#tvd{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:.4em}#tvd strong{font:700 2.1em/1.1 Gabarito,sans-serif;overflow-wrap:anywhere}#tvd span{font-size:1.15em}
+#tvd .meter{background:#1a3182;height:.6em;margin-top:.6em;flex:none}#tvd .meter i{background:#ffd146}#tvd svg{flex:1;min-height:0;width:100%;margin:.4em 0 -.9em}
+.tvg .yellow{background:#ffd146}.tvg .pink{background:#f9a9bd}.tvg .mint{background:#fff3dc}
+#tv.nuit{filter:brightness(.55)}
+@media(orientation:portrait){#tv{font-size:clamp(13px,min(2.5vw,1.6vh),64px)}.tvg{grid-template:"m m" minmax(0,1.3fr) "r t" minmax(0,1fr) "r d" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}#tv header{flex-wrap:wrap}}
 /* vues */
 .head{color:var(--dark)}.head.blue{color:#fff}
 .head .w{display:flex;align-items:end;justify-content:space-between;gap:20px;padding-top:28px}
@@ -67,6 +89,10 @@ li .late{color:var(--late)!important;font-weight:600}
 .meter{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--btn)}.meter i.full{background:var(--red)}
 .empty{color:var(--soft);padding-block:12px;max-width:56ch}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.seg{border:1.5px solid var(--soft);border-radius:12px;padding:3px;gap:0!important;flex-wrap:nowrap!important}.seg button{border:0;padding-inline:clamp(9px,2.6vw,18px)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.per{display:block!important}.per p{color:var(--soft);margin-top:4px}
+.dayb h4{margin:0;font:600 18px/1.2 Gabarito,sans-serif}.dayb h4 button{border:0;padding:6px 4px;font:inherit;text-align:left}.dayb h4 button:hover{text-decoration:underline}.dayb.now h4 button{background:var(--yellow);color:var(--dark);padding-inline:10px}
+.dayb .empty{padding:4px}.tick:disabled{cursor:default;opacity:.45}
 .who{flex:none;width:auto;max-width:38%;padding-inline:8px;text-overflow:ellipsis}
 .days{border:0;padding:0;margin:14px 0 0}.days legend{font-weight:600;padding:0}.days div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:4px}
 dialog .days label{margin:0;position:relative}.days input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
@@ -96,6 +122,7 @@ dialog .bar{margin-top:20px}
     <div class="roof"><h1>La maison</h1><p id="date"></p></div>
     <div class="rooms" id="rooms"></div>
   </div></div><div class="ground"></div></div>
+  <div class="w" style="padding-top:20px"><a class="tvlink" href="#salon">Afficher sur l'écran du salon</a></div>
   <div class="w body two">
     <div><h3>À faire aujourd'hui</h3><div id="today"></div></div>
     <div><h3>Au menu cette semaine</h3><div id="todaymeals"></div><h3 style="margin-top:32px">Prochain départ</h3><div id="nexttrip"></div></div>
@@ -105,8 +132,9 @@ dialog .bar{margin-top:20px}
 <section data-v="menage" hidden>
   <header class="head pink"><div class="w"><div><h2>Ménage</h2><p>Coche quand c'est fait : chaque corvée revient toute seule à la bonne date.</p></div><svg data-pic="menage"></svg></div></header>
   <div class="w body">
-    <div><div class="bar"><h3 id="choresum"></h3><button class="go" data-a="new" data-k="chores">Ajouter une corvée</button></div>
-    <div class="chips" data-people></div><div id="chores" class="two" style="margin-top:20px"></div></div>
+    <div><div class="bar"><div class="seg" id="views" role="group" aria-label="Affichage"></div><button class="go" data-a="new" data-k="chores">Ajouter une corvée</button></div>
+    <div class="bar" style="margin-top:24px"><div class="per"><h3 id="period"></h3><p id="choresum"></p></div><div id="pernav"></div></div>
+    <div class="chips" data-people></div><div id="chores" style="margin-top:20px"></div></div>
     <div id="starterbox"><div class="bar"><h3>Autres corvées proposées</h3><button data-a="startall" data-n="all">Tout ajouter</button></div><p class="empty">Touche une corvée pour l'ajouter. Celles de la semaine ont un jour conseillé et celles du mois sont étalées, pour ne pas tout faire d'un coup.</p><div class="two" id="starters"></div></div>
     <div style="max-width:720px"><h3>Qui participe</h3>
     <form class="quick" data-q="people"><input id="q-person" aria-label="Prénom" placeholder="Prénom" required maxlength="40" autocomplete="off"><button class="go">Ajouter</button></form><div id="family"></div></div>
@@ -139,11 +167,20 @@ dialog .bar{margin-top:20px}
   <header class="head blue"><div class="w"><div><h2>Départs</h2><p>Une liste par voyage, valise et maison à fermer comprises.</p></div><svg data-pic="departs"></svg></div></header>
   <div class="w body">
     <div><div class="bar"><h3>Mes voyages</h3><button class="go" data-a="new" data-k="trips">Préparer un départ</button></div><div id="trips" style="margin-top:14px"></div></div>
-    <div id="trip" hidden><div class="bar"><h3 id="tripname"></h3><div><button data-a="edit" data-k="trips" id="tripedit">Modifier</button><button data-a="uncheck">Tout décocher</button></div></div>
+    <div id="trip" hidden><div class="bar"><h3 id="tripname"></h3><div><button data-a="edit" data-k="trips" id="tripedit">Modifier</button><button data-a="extra" id="tripextra">Ajouter photo, ordi et lecture</button><button data-a="uncheck">Tout décocher</button></div></div>
       <form class="quick" data-q="items"><input id="q-item" aria-label="Affaire à emporter" placeholder="Ajouter une affaire" required maxlength="120" autocomplete="off"><select id="q-itemcat" class="s" aria-label="Catégorie"></select><button class="go">Ajouter</button></form>
       <div class="cats" id="items"></div></div>
   </div>
 </section>
+
+<section data-v="salon" hidden><div id="tv">
+  <header><span id="clock"></span><span id="tvdate"></span><button id="full">Plein écran</button><a href="#accueil">Quitter</a></header>
+  <div class="tvg">
+    <section class="pink" style="grid-area:m"><h2>Ménage du jour <small id="tvmn"></small></h2><div class="tvl" id="tvm"></div></section>
+    <section class="yellow" style="grid-area:r"><h2>Au menu</h2><div class="tvl" id="tvr"></div><p id="tvs"></p></section>
+    <section class="mint" style="grid-area:t"><h2>À ne pas oublier</h2><div class="tvl" id="tvt"></div></section>
+    <section class="blue" style="grid-area:d"><h2>Prochain départ</h2><div id="tvd"></div></section>
+  </div></div></section>
 </main>
 
 <dialog id="dlg" aria-labelledby="dlgt"><form id="dform"><h3 id="dlgt"></h3><div id="dfields"></div><div class="bar"><button type="button" class="txt" id="ddel">Supprimer</button><div><button type="button" id="dcancel">Annuler</button><button class="go">Enregistrer</button></div></div></form></dialog>
@@ -156,7 +193,9 @@ dialog .bar{margin-top:20px}
  ["Chaque jour", [
   ["Faire la vaisselle", "Cuisine", 1],
   ["Nettoyer le plan de travail", "Cuisine", 1],
-  ["Passer un coup de balai", "Cuisine", 1],
+  ["Lancer l'aspirateur robot", "Toute la maison", 1],
+  ["Ramasser la litière", "Chat", 1],
+  ["Laver les gamelles et changer l'eau", "Chat", 1],
   ["Faire les lits", "Chambre", 1],
   ["Aérer les pièces", "Toute la maison", 1],
   ["Ranger ce qui traîne", "Salon", 1]
@@ -164,10 +203,14 @@ dialog .bar{margin-top:20px}
  ["Chaque semaine", [
   ["Lancer une lessive", "Buanderie", 7, 1],
   ["Nettoyer les toilettes", "Toilettes", 7, 2],
+  ["Brosser le chat", "Chat", 7, 2],
   ["Sortir les poubelles", "Cuisine", 7, 3],
+  ["Vider le bac du robot et démêler les brosses", "Aspirateur robot", 7, 3],
   ["Trier le frigo avant les courses", "Cuisine", 7, 4],
   ["Nettoyer la douche et le lavabo", "Salle de bain", 7, 5],
-  ["Passer l'aspirateur", "Salon", 7, 6],
+  ["Enlever les poils du canapé et des coussins", "Salon", 7, 5],
+  ["Changer toute la litière et laver le bac", "Chat", 7, 6],
+  ["Passer l'aspirateur dans les coins et l'escalier", "Toute la maison", 7, 6],
   ["Laver les sols", "Toute la maison", 7, 6],
   ["Changer les draps", "Chambre", 7, 0],
   ["Faire la poussière", "Salon", 7, 0],
@@ -182,7 +225,11 @@ dialog .bar{margin-top:20px}
   ["Dépoussiérer plinthes et luminaires", "Toute la maison", 30],
   ["Aspirer sous les meubles et le canapé", "Salon", 30],
   ["Nettoyer les poubelles", "Cuisine", 30],
-  ["Vérifier les aérations", "Salle de bain", 30]
+  ["Vérifier les aérations", "Salle de bain", 30],
+  ["Nettoyer filtre, capteurs et roues du robot", "Aspirateur robot", 30],
+  ["Laver le couchage et les jouets du chat", "Chat", 30],
+  ["Vérifier l'antiparasitaire du chat", "Chat", 30],
+  ["Refaire le stock de litière et de croquettes", "Chat", 30]
  ]]
 ]
 </script>
@@ -207,9 +254,14 @@ const EVERY=[['j','Certains jours de la semaine'],[1,'Tous les jours'],[2,'Tous 
 const IDEAS=JSON.parse($('corvees').textContent);
 const STARTERS=IDEAS.flatMap(g=>g[1]);
 const WD=[[1,'lun','lundi'],[2,'mar','mardi'],[3,'mer','mercredi'],[4,'jeu','jeudi'],[5,'ven','vendredi'],[6,'sam','samedi'],[0,'dim','dimanche']];
-const CATS=['Vêtements','Toilette','Papiers et argent','Électronique','Activités','Enfants','Animal','Avant de fermer la maison'];
-const BASE={'Vêtements':['Sous-vêtements*','Chaussettes*','Hauts*','Pantalons','Pyjama','Pull ou veste','Chaussures confortables'],'Toilette':['Brosse à dents et dentifrice','Shampoing et savon','Déodorant','Médicaments'],'Papiers et argent':['Pièce d\'identité','Carte bancaire','Billets et réservations','Carte Vitale'],'Électronique':['Téléphone et chargeur','Écouteurs','Batterie externe'],'Avant de fermer la maison':['Vider les poubelles','Jeter ce qui va périmer','Baisser le chauffage','Fermer fenêtres et volets','Arroser les plantes','Fermer la porte à clé']};
-const KINDS={base:['Classique',{}],plage:['Plage',{'Vêtements':['Maillot de bain','Chapeau','Sandales'],'Toilette':['Crème solaire'],'Activités':['Serviette de plage','Lunettes de soleil','Livre']}],ski:['Montagne ou ski',{'Vêtements':['Veste et pantalon de ski','Gants et bonnet','Sous-couches chaudes','Grosses chaussettes'],'Toilette':['Crème solaire','Baume à lèvres'],'Activités':['Masque de ski','Forfaits']}],camping:['Camping',{'Activités':['Tente et sardines','Sac de couchage','Matelas','Lampe frontale','Réchaud et popote','Couteau multifonction'],'Toilette':['Anti-moustique','Trousse de secours']}],travail:['Déplacement pro',{'Vêtements':['Tenue de travail','Chaussures habillées'],'Électronique':['Ordinateur et chargeur'],'Papiers et argent':['Documents de réunion']}],vide:['Liste vide',null]};
+const CATS=['Vêtements','Toilette','Papiers et argent','Électronique','Matériel photo','Lecture','Activités','Enfants','Animal','Avant de fermer la maison'];
+const BASE={'Vêtements':['Sous-vêtements*','Chaussettes*','Hauts*','Pantalons','Pyjama','Pull ou veste','Chaussures confortables'],'Toilette':['Brosse à dents et dentifrice','Shampoing et savon','Déodorant','Médicaments'],'Papiers et argent':['Pièce d\'identité','Carte bancaire','Billets et réservations','Carte Vitale'],'Électronique':['Téléphone et chargeur','Écouteurs','Batterie externe','Ordinateur et chargeur','Souris','Disque dur de sauvegarde','Adaptateur ou multiprise'],
+ 'Matériel photo':['Boîtiers','Objectifs','Batteries chargées','Chargeur de batteries','Cartes mémoire vidées','Lecteur de cartes','Trépied','Filtres et pare-soleil','Kit de nettoyage','Sac photo et housse de pluie'],
+ 'Lecture':['Livres en cours et suivants','Liseuse et son câble','Lampe de lecture'],'Avant de fermer la maison':['Vider les poubelles','Jeter ce qui va périmer','Baisser le chauffage','Fermer fenêtres et volets','Arroser les plantes','Fermer la porte à clé']};
+const KINDS={base:['Classique',{}],plage:['Plage',{'Vêtements':['Maillot de bain','Chapeau','Sandales'],'Toilette':['Crème solaire'],'Activités':['Serviette de plage','Lunettes de soleil']}],ski:['Montagne ou ski',{'Vêtements':['Veste et pantalon de ski','Gants et bonnet','Sous-couches chaudes','Grosses chaussettes'],'Toilette':['Crème solaire','Baume à lèvres'],'Activités':['Masque de ski','Forfaits']}],camping:['Camping',{'Activités':['Tente et sardines','Sac de couchage','Matelas','Lampe frontale','Réchaud et popote','Couteau multifonction'],'Toilette':['Anti-moustique','Trousse de secours']}],travail:['Déplacement pro',{'Vêtements':['Tenue de travail','Chaussures habillées'],'Papiers et argent':['Documents de réunion']}],vide:['Liste vide',null]};
+// proposés aussi pour les voyages créés avant leur ajout
+const EXTRA=[...['Ordinateur et chargeur','Souris','Disque dur de sauvegarde','Adaptateur ou multiprise'].map(n=>['Électronique',n]),...['Matériel photo','Lecture'].flatMap(c=>BASE[c].map(n=>[c,n]))];
+const missing=id=>{const a=list('items').filter(x=>x.trip===id).map(x=>x.name);return EXTRA.filter(e=>!a.includes(e[1]))};
 const KID=['Doudou','Vêtements de rechange','Jeux pour le trajet','Goûter et gourde','Carnet de santé'],PET=['Croquettes','Gamelles','Laisse ou caisse de transport','Carnet de vaccination'];
 
 /* ---------- illustrations ---------- */
@@ -262,12 +314,12 @@ async function home(){
   const send=(p,v)=>fetch('api/change',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify([...p.split('/'),v])}).then(x=>{if(!x.ok)throw Error(x.status)});
   const own=(p,v)=>{const j=pending[p];if(j)j.seen={v};return !!j}; // un changement en cours d'envoi garde la main
   db={doc:p=>{const go=v=>{const j=pending[p];return send(p,v).then(()=>{if(j&&pending[p]===j&&j.seen){const [c,id]=p.split('/');if(j.seen.v)D[c][id]=j.seen.v;else delete D[c][id];later()}})};return {set:go,delete:()=>go(null)}}};
-  const listen=()=>{const es=new EventSource('api/events');
-    es.addEventListener('state',e=>{const s=JSON.parse(e.data);
+  let cut=false;const listen=()=>{const es=new EventSource('api/events');
+    es.addEventListener('state',e=>{if(cut&&location.hash==='#salon'){location.reload();return}cut=false;const s=JSON.parse(e.data);
       COLS.forEach(c=>{const n={...s[c]};for(const p in pending){const [k,id]=p.split('/');if(k===c){if(pending[p].v)n[id]=pending[p].v;else delete n[id]}}D[c]=n});
       ready=true;say('');later()});
     es.addEventListener('edit',e=>{const [c,id,v]=JSON.parse(e.data);if(own(c+'/'+id,v))return;if(v)D[c][id]=v;else delete D[c][id];later()});
-    es.onerror=()=>{say('Connexion au serveur de la maison perdue. Reconnexion en cours…');if(es.readyState===2)setTimeout(listen,5000)}};
+    es.onerror=()=>{cut=true;say('Connexion au serveur de la maison perdue. Reconnexion en cours…');if(es.readyState===2)setTimeout(listen,5000)}};
   listen();
 }
 function local(t){try{const brut=localStorage.getItem('maison-v1'),s=JSON.parse(brut||'{}');COLS.forEach(c=>D[c]=s[c]||{});if(!brut)STARTERS.forEach((x,i)=>D.chores['base-'+i]=newChore(x)[2])}catch{}ready=true;say(t);later()}
@@ -283,7 +335,9 @@ function change(t,edits){ // [[collection,id,valeur]]
 }
 
 /* ---------- affichage ---------- */
-let trip=null,week=0,person='',dlg=null;
+let trip=null,week=0,person='',dlg=null,cv='jour',cn=0; // cv : affichage du ménage, cn : décalage en jours, semaines ou mois
+try{const v=localStorage.getItem('maison-vue');if(['jour','semaine','mois','toutes'].includes(v))cv=v}catch{}
+const setView=v=>{cv=v;cn=0;try{localStorage.setItem('maison-vue',v)}catch{}};
 const next=(s,ds)=>{while(!ds.includes(day(s).getDay()))s=plus(s,1);return s}; // premier jour choisi à partir de s
 const daily=c=>c.days?.length?c.days.length===7:+c.every===1;
 const due=c=>daily(c)?(c.last>=today()?plus(today(),1):today()):c.days?.length?next(c.last?plus(c.doneFor||c.last,1):c.from||today(),c.days):c.last?plus(c.last,+c.every||7):c.from||today();
@@ -295,13 +349,18 @@ const addPerson=n=>n&&!list('people').some(p=>p.name===n)?[['people',uid(),{name
 const addShop=t=>{const have=new Set(list('shop').filter(x=>!x.done).map(x=>x.name.toLowerCase()));
   return (t||'').split('\n').map(x=>x.trim()).filter(x=>x&&!have.has(x.toLowerCase())&&have.add(x.toLowerCase())).map((name,i)=>['shop',uid(),{name,done:false,at:Date.now()+i}])};
 const byDue=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.name.localeCompare(b.name,'fr');
+const every=c=>+c.every||7;
+const history=c=>c.hist||(c.last?[c.last]:[]);
+// prochaine échéance, ramenée à aujourd'hui si elle est en retard, puis répétitions
+const falls=(c,d)=>{const b=c.due<today()?today():c.due;if(d<b)return false;if(d===b||daily(c))return true;
+  return c.days?.length?c.days.includes(day(d).getDay()):Math.round((day(d)-day(b))/864e5)%every(c)===0};
 const chores=()=>list('chores').map(c=>({...c,due:due(c),done:!!c.last&&due(c)>today()})).sort(byDue);
 const tasks=()=>list('tasks').sort(byDue);
 const trips=()=>list('trips').sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
 const nextTrip=()=>trips().find(t=>!t.date||(t.back||t.date)>=today());
 const prog=id=>{const i=list('items').filter(x=>x.trip===id);return [i.filter(x=>x.done).length,i.length]};
-const tick=(k,id,on,name)=>`<button class="tick" role="checkbox" aria-checked="${!!on}" aria-label="${esc(name)}" data-a="tick" data-k="${k}" data-id="${esc(id)}"><i></i></button>`;
-const row=(k,x,sub='',extra='',end='')=>`<li class="${x.done?'done':''}">${tick(k,x.id,x.done,x.name)}<button class="main" data-a="edit" data-k="${k}" data-id="${esc(x.id)}"><strong>${esc(x.name)}</strong>${sub?`<small>${sub}</small>`:''}${extra}</button>${end}</li>`;
+const tick=(k,id,on,name,off)=>`<button class="tick" ${off?'disabled':''} role="checkbox" aria-checked="${!!on}" aria-label="${esc(name)}" data-a="tick" data-k="${k}" data-id="${esc(id)}"><i></i></button>`;
+const row=(k,x,sub='',extra='',end='')=>`<li class="${x.done?'done':''}">${tick(k,x.id,x.done,x.name,x.off)}<button class="main" data-a="edit" data-k="${k}" data-id="${esc(x.id)}"><strong>${esc(x.name)}</strong>${sub?`<small>${sub}</small>`:''}${extra}</button>${end}</li>`;
 const ul=a=>a.length?`<ul>${a.join('')}</ul>`:'';
 const empty=t=>`<p class="empty">${t}</p>`;
 const dueTxt=d=>d?`<span class="${gap(d)<0?'late':''}">${when(d)}</span>`:'';
@@ -312,7 +371,7 @@ const set=(id,h)=>{const e=typeof id==='string'?$(id):id;if(e._h===h)return;cons
   if(f?.a)[...e.querySelectorAll('[data-a]')].find(b=>b.dataset.a===f.a&&b.dataset.id===f.id&&b.dataset.k===f.k&&b.dataset.n===f.n)?.focus()};
 
 function render(){
-  const v=VIEWS.some(x=>'#'+x[0]===location.hash)?location.hash.slice(1):'accueil',t=today();
+  const v=location.hash==='#salon'||VIEWS.some(x=>'#'+x[0]===location.hash)?location.hash.slice(1):'accueil',t=today();
   set('nav',VIEWS.map(([i,n])=>`<a href="#${i}" ${i===v?'aria-current="page"':''}>${n}</a>`).join(''));
   $$('main>section').forEach(s=>s.hidden=s.dataset.v!==v);
   $('date').textContent=fmt(t,{weekday:'long',day:'numeric',month:'long'});
@@ -332,6 +391,21 @@ function render(){
   set('todaymeals',ul(toCook.map(mealRow))||empty(now.length?'Tous les plats de la semaine sont faits.':'Aucun plat prévu. Remplis la liste dans <a href="#repas" style="color:inherit">Repas</a>.'));
   set('nexttrip',nt?`<ul><li><button class="main" data-a="trip" data-id="${esc(nt.id)}" data-go="1"><strong>${esc(nt.name)}</strong><small>${info(nt.date&&(g<=0?(g?'Voyage en cours':'Départ aujourd\'hui'):when(nt.date)),`${left[0]} sur ${left[1]} prêts`)}</small><span class="meter"><i style="width:${left[1]?left[0]/left[1]*100:0}%"></i></span></button></li></ul>`:empty('Aucun voyage en préparation.'));
 
+  /* écran du salon */
+  document.body.classList.toggle('tv',v==='salon');
+  if(v==='salon'){clock();
+    const fit=(id,items,none)=>{const e=$(id),h=items.length?`<ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p class="none">${none}</p>`;if(e._h===h)return;set(id,h);
+      const u=e.querySelector('ul');let n=0;while(u&&e.scrollHeight>e.clientHeight+1&&u.children.length>1){const m=u.querySelector('.more');(m?m.previousElementSibling:u.lastElementChild).remove();n++;if(!m)u.insertAdjacentHTML('beforeend','<li class="more"></li>');u.lastElementChild.textContent=`et ${n} de plus`}};
+    const line=(k,x,end)=>`<button data-a="tick" data-k="${k}" data-id="${esc(x.id)}" aria-label="Fait : ${esc(x.name)}"><i></i><b>${esc(x.name)}</b>${end}</button>`,who=x=>x.who?`<em>${esc(x.who)}</em>`:'';
+    const late=x=>x.due&&x.due<t?'<span class="w8 hot">En retard</span>':'',did=ch.filter(c=>history(c).includes(t)).length;
+    $('tvmn').textContent=chDue.length+did?`${did} sur ${chDue.length+did}`:'';
+    fit('tvm',chDue.map(c=>line('chores',c,late(c)+who(c))),did?'Tout est fait, bravo !':'Rien à faire aujourd\'hui.');
+    fit('tvr',toCook.map(m=>line('meals',m,'')),'Aucun plat prévu cette semaine.');
+    $('tvs').hidden=!toBuy.length;$('tvs').textContent='À acheter : '+toBuy.map(x=>x.name).join(', ');
+    fit('tvt',open.map(x=>`<button data-a="tick" data-k="tasks" data-id="${esc(x.id)}" aria-label="Fait : ${esc(x.name)}"><i></i><b>${esc(x.name)}<small class="${x.due&&x.due<t?'hot':''}">${info(x.due&&(x.due<t?'En retard':when(x.due)),esc(x.who))}</small></b></button>`),'Aucune tâche en attente.');
+    set('tvd',nt?`<strong>${esc(nt.name)}</strong><span>${nt.date?(g<0?'Voyage en cours':g===0?'C\'est aujourd\'hui !':when(nt.date)+(g<7?', '+fmt(nt.date):'')):'Date à choisir'}</span><span>${left[0]} sur ${left[1]} prêts</span><span class="meter"><i style="width:${left[1]?left[0]/left[1]*100:0}%"></i></span><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${PIC.departs}</svg>`:`<span>Aucun départ prévu.</span><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${PIC.departs}</svg>`);
+  }
+
   /* personnes */
   const ppl=people();
   if(!ppl.includes(person))person='';
@@ -342,11 +416,30 @@ function render(){
   set('family',ul(ppl.map(p=>{const n=ch.filter(c=>c.who===p).length;return `<li><span style="flex:1;padding:7px 4px"><strong>${esc(p)}</strong><small>${n?pl(n,'corvée attribuée','corvées attribuées'):'Aucune corvée attribuée'}</small></span><button class="txt" data-a="rmperson" data-id="${esc(p)}">Retirer</button></li>`}))||empty('Ajoute les prénoms de la maison pour leur attribuer des corvées.'));
 
   /* ménage */
-  $('choresum').textContent=chDue.length?pl(chDue.length,'corvée à faire','corvées à faire'):ch.length?'Tout est fait pour aujourd\'hui':'Aucune corvée pour l\'instant';
+  set('views',[['jour','Jour'],['semaine','Semaine'],['mois','Mois'],['toutes','Toutes']].map(([i,n])=>`<button data-a="view" data-id="${i}" aria-pressed="${i===cv}">${n}</button>`).join(''));
+  // les corvées d'une date : faites ce jour-là, puis prévues
+  const on=(d,f=()=>true)=>ch.filter(c=>mine(c)&&f(c)).flatMap(c=>history(c).includes(d)?[{...c,done:true,off:!(c.done&&c.last===d)}]:falls(c,d)?[{...c,done:false,off:c.done||d!==(c.due<t?t:c.due)}]:[]).sort((a,b)=>a.done-b.done||a.name.localeCompare(b.name,'fr'));
+  const occ=(c,sub='')=>row('chores',c,info(sub,!c.done&&c.due<t&&!c.off&&dueTxt(c.due),daily(c)?'':esc(rhythm(c)),esc(c.room)),'',whoSel(c));
+  const long=d=>fmt(d,{weekday:'long',day:'numeric',month:'long'}),cap=x=>x[0].toUpperCase()+x.slice(1);
+  const count=a=>{const n=a.filter(c=>c.done).length;return a.length?`${n} sur ${a.length} ${a.length>1?'faites':'faite'}`:'Rien de prévu'};
+  const rare=c=>!c.days?.length&&c.every>14,block=(d,a)=>`<section class="dayb ${d===t?'now':''}"><h4><button data-a="goday" data-id="${d}">${cap(long(d))}</button></h4>${ul(a.map(c=>occ(c)))||empty('Rien de particulier')}</section>`;
+  $('pernav').hidden=cv==='toutes';
+  set('pernav',[[-1,'Précédent'],[0,cv==='jour'?'Aujourd\'hui':cv==='semaine'?'Cette semaine':'Ce mois-ci'],[1,'Suivant']].map(([n,l])=>`<button data-a="per" data-n="${n}">${l}</button>`).join(''));
+  if(cv==='jour'){const d=plus(t,cn),a=on(d),A=a.filter(daily),B=a.filter(c=>!daily(c));
+    $('period').textContent=(cn===0?'Aujourd\'hui, ':cn===1?'Demain, ':cn===-1?'Hier, ':'')+(Math.abs(cn)<2?long(d):cap(long(d)));$('choresum').textContent=d<t?(a.length?pl(a.length,'corvée faite','corvées faites'):'Aucune corvée cochée ce jour-là'):count(a);
+    set('chores',a.length?`<div class="two">${[['Comme chaque jour',A],[cn===0?'En plus aujourd\'hui':'En plus ce jour-là',B]].map(([n,l])=>d<t&&!l.length?'':`<section><h3>${n}</h3>${ul(l.map(c=>occ(c)))||empty('Rien de plus.')}</section>`).join('')}</div>`:ch.length?'':empty('Ajoute tes propres corvées, ou choisis parmi celles proposées ci-dessous.'))}
+  else if(cv==='semaine'){const m=plus(monday(t),cn*7),D7=[...Array(7)].map((_,i)=>plus(m,i)),L=D7.map(d=>on(d,c=>!daily(c))),n=ch.filter(c=>daily(c)&&mine(c)).length;
+    $('period').textContent=(cn===0?'Cette semaine, du ':'Semaine du ')+fmt(m,{day:'numeric',month:'long'})+' au '+fmt(D7[6],{day:'numeric',month:'long'});
+    $('choresum').textContent=count(L.flat())+(n?`, en plus des ${n} de chaque jour`:'');
+    set('chores',`<div class="two">${D7.map((d,i)=>block(d,L[i])).join('')}</div>`)}
+  else if(cv==='mois'){const x=day(t),f=new Date(x.getFullYear(),x.getMonth()+cn,1),nb=new Date(f.getFullYear(),f.getMonth()+1,0).getDate(),Dm=[...Array(nb)].map((_,i)=>plus(iso(f),i)),L=Dm.map(d=>[d,on(d,rare)]).filter(e=>e[1].length);
+    $('period').textContent=cap(fmt(iso(f),{month:'long',year:'numeric'}));$('choresum').textContent=L.length?count(L.flatMap(e=>e[1]))+', hors corvées du jour et de la semaine':'';
+    set('chores',L.length?`<div class="two">${L.map(e=>block(...e)).join('')}</div>`:empty('Aucune corvée mensuelle ce mois-ci.'))}
+  else{$('period').textContent='Toutes les corvées';$('choresum').textContent=pl(ch.filter(mine).length,'corvée','corvées');
   const G=[['Chaque jour',1,daily],['Chaque semaine',7,c=>!daily(c)&&(c.days?.length||c.every<=14)],['Chaque mois et plus',30,c=>!c.days?.length&&c.every>14]];
-  set('chores',G.map(([n,ev,f])=>{const a=ch.filter(c=>f(c)&&mine(c));
+  set('chores','<div class="two">'+G.map(([n,ev,f])=>{const a=ch.filter(c=>f(c)&&mine(c));
     return `<section><div class="bar"><h3>${n}</h3><button class="txt" data-a="new" data-k="chores" data-n="${ev}" aria-label="Ajouter une corvée : ${n.toLowerCase()}">Ajouter</button></div>${a.length?`<p style="color:var(--soft)">${a.filter(c=>c.done).length} sur ${a.length} ${a.length>1?'faites':'faite'}</p>`:''}${ul(a.map(c=>
-      row('chores',c,info(c.done?(daily(c)?'Fait aujourd\'hui':'Fait, prochaine fois '+fmt(c.due)):daily(c)?'':dueTxt(c.due),ev===1?'':esc(rhythm(c)),esc(c.room)),'',whoSel(c))))||empty('Rien dans cette liste.')}</section>`}).join(''));
+      row('chores',c,info(c.done?(daily(c)?'Fait aujourd\'hui':'Fait, prochaine fois '+fmt(c.due)):daily(c)?'':dueTxt(c.due),ev===1?'':esc(rhythm(c)),esc(c.room)),'',whoSel(c))))||empty('Rien dans cette liste.')}</section>`}).join('')+'</div>')}
   const idea=x=>!ch.some(c=>c.name===x[0]);
   $('starterbox').hidden=!STARTERS.some(idea);
   set('starters',IDEAS.map(([n,a],g)=>{const l=a.filter(idea);return l.length?`<section><div class="bar"><h3>${n}</h3><button class="txt" data-a="startall" data-n="${g}">Ajouter les ${l.length}</button></div><ul>${l.map(x=>`<li><button class="main" data-a="starter" data-n="${STARTERS.indexOf(x)}"><strong>${esc(x[0])}</strong><small>${info(x[3]===undefined?'':'le '+WD.find(w=>w[0]===x[3])[2],esc(x[1]))}</small></button></li>`).join('')}</ul></section>`:''}).join(''));
@@ -368,7 +461,7 @@ function render(){
   set('trips',tr.length?`<div class="trips">${tr.map(x=>{const [a,b]=prog(x.id);return `<button data-a="trip" data-id="${esc(x.id)}" aria-pressed="${x.id===trip}"><b>${esc(x.name)}</b><small>${info(x.date&&fmt(x.date),`${a} sur ${b} prêts`)}</small></button>`}).join('')}</div>`:empty('Choisis une destination et un type de voyage : la liste de valise se remplit toute seule, tu n\'as plus qu\'à l\'ajuster.'));
   $('trip').hidden=!trip;
   if(trip){const T=D.trips[trip],it=list('items').filter(x=>x.trip===trip);
-    $('tripname').textContent=T.name+(T.date?', '+fmt(T.date,{day:'numeric',month:'long'})+(T.back?' au '+fmt(T.back,{day:'numeric',month:'long'}):''):'');$('tripedit').dataset.id=trip;
+    $('tripname').textContent=T.name+(T.date?', '+fmt(T.date,{day:'numeric',month:'long'})+(T.back?' au '+fmt(T.back,{day:'numeric',month:'long'}):''):'');$('tripedit').dataset.id=trip;$('tripextra').hidden=!missing(trip).length;
     set('items',[...new Set([...CATS,...it.map(x=>x.cat)])].map(c=>{const a=it.filter(x=>x.cat===c).sort((p,q)=>(p.n||0)-(q.n||0));return a.length?`<section><h3>${esc(c)}</h3>${ul(a.map(x=>row('items',x)))}</section>`:''}).join('')||empty('Cette liste est vide. Ajoute une première affaire ci-dessus.'))}
 }
 
@@ -418,20 +511,23 @@ $('dform').onsubmit=e=>{e.preventDefault();if(!dlg)return;const {k,id,isNew,targ
   $('dlg').close();change(isNew?'Ajouté.':'Modifié.',ed)};
 
 /* ---------- actions ---------- */
-// les corvées du mois démarrent à 3 jours d'intervalle
-const newChore=s=>['chores',uid(),{name:s[0],room:s[1],every:s[2],who:'',last:'',days:s[3]===undefined?[]:[s[3]],from:s[2]===30?plus(today(),IDEAS[2][1].indexOf(s)*3+1):today()}];
+// les corvées du mois démarrent à 2 jours d'intervalle
+const newChore=s=>['chores',uid(),{name:s[0],room:s[1],every:s[2],who:'',last:'',days:s[3]===undefined?[]:[s[3]],from:s[2]===30?plus(today(),IDEAS[2][1].indexOf(s)*2+1):today()}];
 const ACT={
  new:b=>openDlg(b.dataset.k,uid(),b.dataset.n?{every:+b.dataset.n}:undefined,true),
  edit:b=>openDlg(b.dataset.k,b.dataset.id),
  assign:()=>{},
+ view:b=>{setView(b.dataset.id);render()},
+ per:b=>{const n=+b.dataset.n;cn=n?cn+n:0;render()},
+ goday:b=>{setView('jour');cn=gap(b.dataset.id);render();$('views').scrollIntoView({block:'center'})},
  pick:b=>{$('d-who').value=b.dataset.id},
  rmperson:b=>{const p=b.dataset.id;change(`${p} ne participe plus. Ses corvées et tâches sont à réattribuer.`,[...list('people').filter(x=>x.name===p).map(x=>['people',x.id,null]),...['chores','tasks'].flatMap(k=>list(k).filter(x=>x.who===p).map(({id,...x})=>[k,id,{...x,who:''}]))])},
  carry:()=>{const w=plus(monday(today()),week*7);change('Plats repris.',mealsOf(plus(w,-7)).filter(m=>!m.done).map(({id,...m})=>['meals',id,{...m,week:w}]))},
  again:b=>{const m=D.meals[b.dataset.id];if(m)change(m.ing?'Plat ajouté, ingrédients mis dans les courses.':'Plat ajouté.',[['meals',uid(),{name:m.name,ing:m.ing||'',week:plus(monday(today()),week*7),done:false,at:Date.now()}],...addShop(m.ing)])},
  tick:b=>{const {k,id}=b.dataset,x=D[k][id];if(!x)return;
    if(k==='chores'){const d=due(x);
-     if(x.last&&d>today()){const [last,doneFor]=x.prev||['',''];change('Corvée remise à faire.',[[k,id,{...x,last,doneFor,prev:null}]]);return}
-     const n={...x,last:today(),doneFor:x.days?.length&&d>today()?d:today(),prev:[x.last||'',x.doneFor||'']};change(`Fait. Prochaine fois : ${fmt(due(n),{weekday:'long',day:'numeric',month:'long'})}.`,[[k,id,n]])}
+     if(x.last&&d>today()){const [last,doneFor]=x.prev||['',''];change('Corvée remise à faire.',[[k,id,{...x,last,doneFor,prev:null,hist:history(x).filter(h=>h!==x.last)}]]);return}
+     const n={...x,last:today(),doneFor:x.days?.length&&d>today()?d:today(),prev:[x.last||'',x.doneFor||''],hist:[...new Set([...history(x),today()])].slice(-120)};change(`Fait. Prochaine fois : ${fmt(due(n),{weekday:'long',day:'numeric',month:'long'})}.`,[[k,id,n]])}
    else change(k==='tasks'&&!x.done?'Tâche terminée.':'',[[k,id,{...x,done:!x.done,...(k==='tasks'?{doneAt:x.done?'':new Date().toISOString()}:{})}]])},
  starter:b=>change('Corvée ajoutée.',[newChore(STARTERS[b.dataset.n])]),
  startall:b=>change('Corvées ajoutées.',(b.dataset.n==='all'?STARTERS:IDEAS[b.dataset.n][1]).filter(s=>!list('chores').some(c=>c.name===s[0])).map(newChore)),
@@ -439,6 +535,7 @@ const ACT={
  who:b=>{person=b.dataset.id;render()},
  trip:b=>{trip=b.dataset.id;if(b.dataset.go)location.hash='departs';render()},
  clear:b=>{const a=list(b.dataset.k).filter(x=>x.done);if(a.length)change('Liste nettoyée.',a.map(x=>[b.dataset.k,x.id,null]))},
+ extra:()=>change('Affaires ajoutées.',missing(trip).map(([cat,name],i)=>['items',uid(),{trip,cat,name,done:false,n:Date.now()+i}])),
  uncheck:()=>{const a=list('items').filter(x=>x.trip===trip&&x.done);if(a.length)change('Tout est décoché.',a.map(({id,...x})=>['items',id,{...x,done:false}]))},
  copy:async()=>{const a=list('shop').filter(x=>!x.done).sort((p,q)=>(p.at||0)-(q.at||0)).map(x=>x.name);if(!a.length)return toast('Rien à copier, la liste est vide.');
    try{if(navigator.clipboard)await navigator.clipboard.writeText(a.join('\n'));
@@ -456,14 +553,20 @@ $$('[data-q]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const k=f.dataset.q,
 $('q-itemcat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+function clock(){const d=new Date(),h=d.getHours();$('clock').textContent=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('tvdate').textContent=fmt(today(),{weekday:'long',day:'numeric',month:'long'});$('tv').classList.toggle('nuit',h>=22||h<7)}
+const refit=()=>{if(document.body.classList.contains('tv')){['tvm','tvr','tvt'].forEach(i=>$(i)._h=null);render()}};
+addEventListener('resize',refit);document.fonts?.ready.then(refit);
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();await navigator.wakeLock?.request('screen')}}catch{if(!document.fullscreenElement)toast('Ce navigateur refuse le plein écran. Essaie la touche F11.')}};
+document.addEventListener('fullscreenchange',()=>$('full').textContent=document.fullscreenElement?'Réduire':'Plein écran');
+setInterval(()=>{if(document.body.classList.contains('tv'))clock()},2000);
 let shown=today();setInterval(()=>{if(shown!==today()){shown=today();render()}},30000); // nouveau jour sur un écran resté allumé
 
 /* ---------- démarrage, avec reprise de la saisie en cours ---------- */
-const start=s=>{s=s||{};trip=s.trip||null;week=s.week||0;person=s.person||'';
+const start=s=>{s=s||{};trip=s.trip||null;week=s.week||0;person=s.person||'';if(s.cv){cv=s.cv;cn=s.cn||0}
   Object.entries(s.q||{}).forEach(([i,v])=>{if($(i)&&v)$(i).value=v});
   render();if(s.dlg&&FORMS[s.dlg.k])openDlg(s.dlg.k,s.dlg.id,s.dlg.v,s.dlg.isNew,s.dlg.target);connect()};
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({trip,week,person,q:Object.fromEntries($$('[id^=q-]').map(e=>[e.id,e.value])),dlg:dlg&&{...dlg,v:vals()}}));
+hot?.snapshot?.(()=>({trip,week,person,cv,cn,q:Object.fromEntries($$('[id^=q-]').map(e=>[e.id,e.value])),dlg:dlg&&{...dlg,v:vals()}}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script>
