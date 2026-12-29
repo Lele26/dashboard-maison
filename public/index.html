@@ -64,6 +64,14 @@ body.tv{overflow:hidden;background:#17193b}.tv nav{display:none}.tv #msg{positio
 #tvd{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:.4em}#tvd strong{font:700 2.1em/1.1 Gabarito,sans-serif;overflow-wrap:anywhere}#tvd span{font-size:1.15em}
 #tvd .meter{background:#1a3182;height:.6em;margin-top:.6em;flex:none}#tvd .meter i{background:#ffd146}#tvd svg{flex:1;min-height:0;width:100%;margin:.4em 0 -.9em}
 .tvg .yellow{background:#ffd146}.tvg .pink{background:#f9a9bd}.tvg .mint{background:#fff3dc}
+.tvl .plat{display:flex;align-items:center;width:100%}.tvl .plat .ok{width:auto;padding-right:.5em}.tvl .plat .nom{flex:1;min-width:0;width:auto}
+.tvl .plat a{flex:none;white-space:nowrap;color:#17193b;font-weight:600;display:flex;align-items:center;min-height:44px;padding:0 .3em;text-underline-offset:.2em}
+#rec{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:#ffd146;color:#17193b;padding:1em 1.4em}#rec[hidden]{display:none}
+#rec h2{font-size:2.6em;line-height:1.1;overflow-wrap:anywhere}#rec h3{font-size:1.6em;margin:0 0 .3em}
+#rech{display:flex;flex-wrap:wrap;gap:.6em;margin:.7em 0}#rech>*{display:flex;align-items:center;min-height:48px;font-size:max(16px,1.2em);font-weight:600;padding:.4em 1em;border:.12em solid #17193b;border-radius:.5em;color:#17193b;text-decoration:none;background:none}#rech .fort{background:#17193b;color:#fff}
+#recb{flex:1;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:1.2em 2.5em;font-size:1.15em}#recb section{flex:2 1 20em;min-width:0}#recb section:first-child{flex-grow:1}#recb p{font-size:1.3em;max-width:34em}
+#recb ul{margin:0}#recb li{border-color:rgba(23,25,59,.22);padding:0}#recb li button{width:100%;text-align:left;border:0;border-radius:0;padding:.45em 0;min-height:48px;font-size:1.3em;font-weight:400;color:inherit;overflow-wrap:anywhere}#recb [aria-pressed=true]{text-decoration:line-through;opacity:.6}
+#rec :focus-visible{outline-color:#17193b}
 #tv.nuit{filter:brightness(.55)}
 @media(orientation:portrait){#tv{font-size:clamp(13px,min(2.5vw,1.6vh),64px)}.tvg{grid-template:"m m" minmax(0,1.3fr) "r t" minmax(0,1fr) "r d" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}#tv header{flex-wrap:wrap}}
 /* vues */
@@ -189,7 +197,8 @@ dialog .bar{margin-top:20px}
     <section class="yellow" style="grid-area:r"><h2>Au menu</h2><div class="tvl" id="tvr"></div><p id="tvs"></p></section>
     <section class="mint" style="grid-area:t"><h2>À ne pas oublier</h2><div class="tvl" id="tvt"></div></section>
     <section class="blue" style="grid-area:d"><h2>Prochain départ</h2><div id="tvd"></div></section>
-  </div></div></section>
+  </div>
+  <div id="rec" role="dialog" aria-labelledby="rect" hidden><h2 id="rect"></h2><div id="rech"></div><div id="recb"></div></div></div></section>
 </main>
 
 <dialog id="dlg" aria-labelledby="dlgt"><form id="dform"><h3 id="dlgt"></h3><div id="dfields"></div><div class="bar"><button type="button" class="txt" id="ddel">Supprimer</button><div><button type="button" id="dcancel">Annuler</button><button class="go">Enregistrer</button></div></div></form></dialog>
@@ -425,10 +434,17 @@ function render(){
     fit('tvm',chDue.map(c=>line('chores',c,late(c)+who(c))),did?'Tout est fait, bravo !':'Rien à faire aujourd\'hui.');
     const buyTxt=toBuy.length?'À acheter : '+toBuy.map(x=>x.name).join(', '):'';
     if($('tvs').textContent!==buyTxt||$('tvs').hidden===!!buyTxt){$('tvs').hidden=!buyTxt;$('tvs').textContent=buyTxt;$('tvr')._h=null} // sa hauteur change la place du menu
-    fit('tvr',toCook.map(m=>line('meals',m,'')),'Aucun plat prévu cette semaine.');
+    fit('tvr',toCook.map(m=>`<div class="plat"><button class="ok" data-a="tick" data-k="meals" data-id="${esc(m.id)}" aria-label="Fait : ${esc(m.name)}"><i></i></button><button class="nom" data-a="rec" data-id="${esc(m.id)}"><b>${esc(m.name)}</b></button>${voir(m)}</div>`),'Aucun plat prévu cette semaine.');
     fit('tvt',open.map(x=>`<button data-a="tick" data-k="tasks" data-id="${esc(x.id)}" aria-label="Fait : ${esc(x.name)}"><i></i><b>${esc(x.name)}<small class="${x.due&&x.due<t?'hot':''}">${info(x.due&&(x.due<t?'En retard':when(x.due)),esc(x.who))}</small></b></button>`),'Aucune tâche en attente.');
     set('tvd',nt?`<strong>${esc(nt.name)}</strong><span>${nt.date?(g<0?'Voyage en cours':g===0?'C\'est aujourd\'hui !':when(nt.date)+(g<7?', '+fmt(nt.date):'')):'Date à choisir'}</span><span>${left[0]} sur ${left[1]} prêts</span><span class="meter"><i style="width:${left[1]?left[0]/left[1]*100:0}%"></i></span><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${PIC.departs}</svg>`:`<span>Aucun départ prévu.</span><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${PIC.departs}</svg>`);
   }
+
+  /* recette en grand, depuis l'écran du salon */
+  const M=v==='salon'&&rec?D.meals[rec]:null;$('rec').hidden=!M;
+  if(M){const part=(n,k,txt)=>{const l=(txt||'').split('\n').map(x=>x.trim()).filter(Boolean);return l.length?`<section><h3>${n}</h3>${ul(l.map((x,i)=>`<li><button data-a="recl" data-id="${k+i}" aria-pressed="${recok.has(k+i)}">${esc(x)}</button></li>`))}</section>`:''};
+    $('rect').textContent=M.name;
+    set('rech',voir(M).replace('class="voir"','class="fort"')+`<button data-a="recdone">C'est cuisiné</button><button data-a="rec" data-id="" id="recx">Fermer</button>`);
+    set('recb',part('Ingrédients','i',M.ing)+part('Étapes','e',M.steps)||`<p>${voir(M)?'La recette s\'ouvre dans un nouvel onglet. Ferme-le pour revenir ici.':'Aucune recette pour ce plat.'} Pour la suivre directement sur cet écran, ajoute ses ingrédients et ses étapes dans la rubrique Repas.</p>`)}
 
   /* personnes */
   const ppl=people();
@@ -508,7 +524,7 @@ const FORMS={
  people:{t:['Nouvelle personne',''],f:[['name','Prénom','text']]},
  shop:{t:['Nouvel article','Modifier l\'article'],f:[['name','Article','text']]},
  items:{t:['Nouvelle affaire','Modifier l\'affaire'],f:[['name','Affaire','text'],['who','Dans la valise de (vide : commun)','who'],['cat','Catégorie','select',CATS.map(c=>[c,c])],['always','À prévoir à chaque voyage pour cette personne','check']]},
- meals:{t:['Nouveau plat','Modifier le plat'],f:[['name','Plat','text','dishes'],['url','Lien de la recette (Jow ou autre)','text'],['ing','Ingrédients, un par ligne','area'],['toshop','Ajouter ces ingrédients aux courses','check']]},
+ meals:{t:['Nouveau plat','Modifier le plat'],f:[['name','Plat','text','dishes'],['url','Lien de la recette (Jow ou autre)','text'],['ing','Ingrédients, un par ligne','area'],['steps','Étapes, une par ligne','area'],['toshop','Ajouter ces ingrédients aux courses','check']]},
  trips:{t:['Préparer un départ','Modifier le voyage'],f:[['name','Destination ou nom du voyage','text'],['folk','Qui part ?','folk'],['date','Départ','date'],['back','Retour','date'],['kind','Type de voyage','select',kindOpts,1],['kid','Avec des enfants','check',0,1],['pet','Avec un animal','check',0,1]]}};
 function openDlg(k,id,vals,isNew=!D[k][id]){
   const F=FORMS[k],v=vals||{...F.d,...D[k][id]};dlg={k,id,isNew};
@@ -522,7 +538,7 @@ function openDlg(k,id,vals,isNew=!D[k][id]){
       return `<fieldset class="pick"><legend>${l}</legend><div id="d-folk">${all.map(p=>folkRow(p,v['p:'+p]??(isNew||known.includes(p)))).join('')}</div><div class="folkadd"><input id="d-pnew" name="pnew" aria-label="Ajouter un prénom" placeholder="Ajouter un prénom" value="${esc(v.pnew||'')}" maxlength="80" autocomplete="off"><button type="button" data-a="addfolk">Ajouter</button></div></fieldset>`}
     if(ty==='who')return `<label>${l}<input ${i} value="${esc(x)}" list="people" maxlength="40" placeholder="Prénom" autocomplete="off"></label><div class="chips">${people().map(p=>`<button type="button" data-a="pick" data-id="${esc(p)}">${esc(p)}</button>`).join('')}</div>`;
     return ty==='check'?`<label class="chk"><input type="checkbox" ${i} ${x===true||(x===''&&n==='toshop'&&!v.ing)?'checked':''}>${l}</label>`:
-    `<label>${l}${ty==='area'?`<textarea ${i} rows="4" maxlength="1500">${esc(x)}</textarea>`:`<input ${i} type="${ty}" value="${esc(x)}" ${n==='name'?'required':''} ${o?`list="${o}"`:''} maxlength="${n==='url'?2000:160}" autocomplete="off">`}</label>`}).join('');
+    `<label>${l}${ty==='area'?`<textarea ${i} rows="4" maxlength="${n==='steps'?6000:1500}">${esc(x)}</textarea>`:`<input ${i} type="${ty}" value="${esc(x)}" ${n==='name'?'required':''} ${o?`list="${o}"`:''} maxlength="${n==='url'?2000:160}" autocomplete="off">`}</label>`}).join('');
   if(k==='chores'){const f=()=>$('d-days').hidden=$('d-every').value!=='j';$('d-every').onchange=f;f()}
   if(!$('dlg').open)$('dlg').showModal();if(isNew)$('d-name').focus();
 }
@@ -575,7 +591,11 @@ $('dform').onsubmit=e=>{e.preventDefault();if(!dlg)return;const {k,id,isNew}=dlg
 /* ---------- actions ---------- */
 // les corvées du mois démarrent à 2 jours d'intervalle
 const newChore=s=>['chores',uid(),{name:s[0],room:s[1],every:s[2],who:'',last:'',days:s[3]===undefined?[]:[s[3]],from:s[2]===30?plus(today(),IDEAS[2][1].indexOf(s)*2+1):today()}];
+let rec='',recok=new Set(); // plat ouvert sur l'écran du salon, lignes déjà faites
 const ACT={
+ rec:b=>{const old=rec;rec=b.dataset.id;recok=new Set();if(rec)navigator.wakeLock?.request('screen').catch(()=>{});render();if(rec){$('recb').scrollTop=0;$('recx').focus()}else document.querySelector(`#tvr .nom[data-id="${CSS.escape(old)}"]`)?.focus()},
+ recl:b=>{const i=b.dataset.id;recok.has(i)?recok.delete(i):recok.add(i);b.setAttribute('aria-pressed',recok.has(i));$('recb')._h=null},
+ recdone:()=>{const id=rec,{...x}=D.meals[id]||{};rec='';if(x.name&&!x.done)change(`« ${x.name} » est cuisiné.`,[['meals',id,{...x,done:true}]]);render()},
  new:b=>openDlg(b.dataset.k,uid(),b.dataset.n?{every:+b.dataset.n}:undefined,true),
  edit:b=>openDlg(b.dataset.k,b.dataset.id),
  rmchore:b=>{const x=D.chores[b.dataset.id];if(x)change(`« ${x.name} » supprimée partout.`,[['chores',b.dataset.id,null]])},
@@ -626,7 +646,8 @@ $$('[data-q]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const k=f.dataset.q,
   const v=k==='people'?{name}:k==='meals'?{name,url,ing:'',done:false,week:plus(monday(today()),week*7),at:Date.now()}:k==='shop'?{name,done:false,at:Date.now()}:k==='tasks'?{name,done:false,cat:kc||'Autre',due:$('q-taskdue').value,who:$('q-taskwho').value.trim()}:{name,done:false,trip,cat:tc||'Divers',who:pp==='-'?'':pp,n:Date.now()};
   if(put(k,uid(),v)){i.value='';if(k==='tasks')$('q-taskdue').value=$('q-taskwho').value='';i.focus()}});
 
-addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&rec)ACT.rec({dataset:{id:''}})});
+addEventListener('hashchange',()=>{rec='';render();scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 function clock(){const d=new Date(),h=d.getHours();$('clock').textContent=String(h).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('tvdate').textContent=fmt(today(),{weekday:'long',day:'numeric',month:'long'});$('tv').classList.toggle('nuit',h>=22||h<7)}
 const refit=()=>{if(document.body.classList.contains('tv')){['tvm','tvr','tvt'].forEach(i=>$(i)._h=null);render()}};
@@ -637,11 +658,11 @@ setInterval(()=>{if(document.body.classList.contains('tv'))clock()},2000);
 let shown=today();setInterval(()=>{if(shown!==today()){shown=today();render()}},30000); // nouveau jour sur un écran resté allumé
 
 /* ---------- démarrage, avec reprise de la saisie en cours ---------- */
-const start=s=>{s=s||{};trip=s.trip||null;week=s.week||0;person=s.person||'';if(s.cv){cv=s.cv;cn=s.cn||0}
+const start=s=>{s=s||{};rec=s.rec||'';recok=new Set(s.recok||[]);trip=s.trip||null;week=s.week||0;person=s.person||'';if(s.cv){cv=s.cv;cn=s.cn||0}
   Object.entries(s.q||{}).forEach(([i,v])=>{if($(i)&&v)$(i).value=v});
   render();if(s.dlg&&FORMS[s.dlg.k])openDlg(s.dlg.k,s.dlg.id,s.dlg.v,s.dlg.isNew);connect()};
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({trip,week,person,cv,cn,q:Object.fromEntries($$('[id^=q-]').map(e=>[e.id,e.value])),dlg:dlg&&{...dlg,v:vals()}}));
+hot?.snapshot?.(()=>({rec,recok:[...recok],trip,week,person,cv,cn,q:Object.fromEntries($$('[id^=q-]').map(e=>[e.id,e.value])),dlg:dlg&&{...dlg,v:vals()}}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script>

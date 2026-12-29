@@ -32,6 +32,8 @@ Donne une adresse IP fixe au serveur dans ta box pour que le lien ne change pas.
 Sur l'écran, ouvre `http://ADRESSE-DU-SERVEUR:8080/salon` puis touche « Plein écran ». L'affichage se met à jour tout seul, se
 tamise de 22 h à 7 h et permet de cocher si l'écran est tactile. Règle l'appareil pour qu'il ne se mette pas en veille.
 Une tablette, un mini PC ou un Raspberry Pi conviennent mieux que le navigateur intégré d'une télé, souvent trop ancien.
+Touche le nom d'un plat pour ouvrir sa recette en grand : ingrédients et étapes saisis dans Repas, et lien vers la recette d'origine.
+
 Sur un Raspberry Pi ou un PC avec Chromium : `chromium --kiosk http://ADRESSE-DU-SERVEUR:8080/salon`.
 
 ## Corvées de départ
