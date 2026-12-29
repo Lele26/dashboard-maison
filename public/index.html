@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tableau de bord maison</title>
-<meta name="claude:search" content="Tableau de bord de la maison, en français : ménage récurrent réparti entre les personnes, liste de plats pour la semaine, liste de courses, tâches à faire et listes de valise avant un départ. On coche, ajoute, modifie et planifie. L'accueil est une maison colorée vue en coupe ; un affichage plein écran sert d'écran mural au salon. Autres noms : planning familial, organiseur de foyer, home dashboard, checklist de voyage.">
+<meta name="claude:search" content="Tableau de bord de la maison, en français : ménage récurrent réparti entre les personnes, liste de plats pour la semaine avec lien vers la recette, liste de courses, tâches à faire et listes de valise avant un départ. On coche, ajoute, modifie et planifie. L'accueil est une maison colorée vue en coupe ; un affichage plein écran sert d'écran mural au salon. Autres noms : planning familial, organiseur de foyer, home dashboard, checklist de voyage.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@600;700&display=swap">
 <style>
@@ -104,6 +104,7 @@ dialog .days label{margin:0;position:relative}.days input{position:absolute;inse
 .trips button{text-align:left;padding:14px;border-width:2px}.trips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .trips b{font:700 20px/1.15 Gabarito,sans-serif;display:block;overflow-wrap:anywhere}.trips small{font-size:14px;font-weight:400}
 .cats{columns:300px;column-gap:36px;margin-top:10px}.cats li{break-inside:avoid}.own{font-size:28px;margin-top:30px}.own small{font:400 16px Figtree,sans-serif;color:var(--soft)}.cats h4{margin:0;font:600 19px/1.2 Gabarito,sans-serif}
+.voir{flex:none;display:flex;align-items:center;min-height:44px;padding:0 10px;font-weight:600;color:inherit;text-underline-offset:3px}
 .x{flex:none;width:44px;padding:0;border-color:transparent;font-size:24px;line-height:1;font-weight:400;color:var(--soft)}.x:hover{color:var(--late)}
 .folkadd{display:flex;gap:8px;margin-top:6px}.folkadd input{flex:1}
 .cats section{break-inside:avoid;padding-bottom:22px}
@@ -152,7 +153,7 @@ dialog .bar{margin-top:20px}
     <div><div class="bar"><h3 id="weekname"></h3><div><button data-a="week" data-n="-1">Précédente</button><button data-a="week" data-n="0">Cette semaine</button><button data-a="week" data-n="1">Suivante</button></div></div>
     </div>
     <div class="two"><div><h3>Les plats</h3>
-    <form class="quick" data-q="meals"><input id="q-meal" aria-label="Plat à ajouter" placeholder="Lasagnes, curry, soupe…" required maxlength="160" autocomplete="off" list="dishes"><button class="go">Ajouter</button></form>
+    <form class="quick" data-q="meals"><input id="q-meal" aria-label="Plat à ajouter" placeholder="Un plat, ou un lien Jow" required maxlength="2000" autocomplete="off" list="dishes"><button class="go">Ajouter</button></form>
     <div id="meals"></div><div id="ideas"></div></div>
     <div><div class="bar"><h3>Liste de courses</h3><div><button data-a="copy">Copier la liste</button><button data-a="clear" data-k="shop">Retirer les achetés</button></div></div>
     <form class="quick" data-q="shop"><input id="q-shop" aria-label="Article à acheter" placeholder="Lait, pain, éponges…" required maxlength="120" autocomplete="off"><button class="go">Ajouter</button></form>
@@ -357,6 +358,12 @@ const daily=c=>c.days?.length?c.days.length===7:+c.every===1;
 const due=c=>daily(c)?(c.last>=today()?plus(today(),1):today()):c.days?.length?next(c.last?plus(c.doneFor||c.last,1):c.from||today(),c.days):c.last?plus(c.last,+c.every||7):c.from||today();
 const rhythm=c=>{const n=WD.filter(w=>c.days?.includes(w[0])).map(w=>w[2]);return n.length===7?'tous les jours':n.length?'le '+(n.length>1?n.slice(0,-1).join(', le ')+' et le ':'')+n.at(-1):(EVERY.find(e=>e[0]==c.every)||[0,`Tous les ${c.every} jours`])[1].toLowerCase()};
 const monday=s=>plus(s,-((day(s).getDay()+6)%7));
+// lien de recette trouvé dans un texte collé ; ceux de Jow sont débarrassés de leur suivi
+const JOW=/^https?:\/\/([\w-]+\.)*jow\.(com|fr)(\/|$)/i;
+const lien=txt=>{const m=txt.match(/(?:https?:\/\/|(?:www\.)?jow\.(?:com|fr)\/)\S+/i);if(!m)return {url:'',reste:txt.trim()};
+  let url='';try{const u=new URL(/^http/i.test(m[0])?m[0]:'https://'+m[0]);if(JOW.test(u.href)&&u.pathname.includes('/recipes/'))u.search=u.hash='';url=u.href}catch{}
+  const slug=JOW.test(url)&&url.match(/\/recipes\/([\w%-]+?)(?:-[a-z0-9]{16,})?\/?$/i)?.[1].replace(/-/g,' ');
+  return {url,reste:txt.replace(m[0],'').replace(/[\s:–-]+$/,'').trim(),titre:slug?slug[0].toUpperCase()+slug.slice(1):''}};
 const mealsOf=w=>list('meals').filter(m=>(m.week||monday(m.id.slice(0,10)))===w).sort((a,b)=>!!a.done-!!b.done||(a.at||0)-(b.at||0)); // sans week : ancien format jour-repas
 const people=()=>[...new Set([...list('people'),...list('chores').map(x=>({name:x.who})),...list('tasks').map(x=>({name:x.who})),...list('items').map(x=>({name:x.who}))].map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
 const addPerson=n=>n&&!list('people').some(p=>p.name===n)?[['people',uid(),{name:n}]]:[];
@@ -402,7 +409,8 @@ function render(){
     nt?['departs','blue','Départs',left[1]-left[0],(left[1]-left[0]>1?'choses à préparer':'chose à préparer')]:['departs','blue','Départs',0,'départ prévu']];
   set('rooms',R.map(([i,c,n,k,l])=>`<a class="room ${c}" href="#${i}"><div><b>${n}</b><span class="num">${k}</span><span>${l}</span></div><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${PIC[i]}</svg></a>`).join(''));
   set('today',ul([...tkDue.map(x=>taskRow(x,true)),...chDue.map(choreRow)])||empty(ch.length||tk.length?'Rien à faire aujourd\'hui. Profite.':'Commence par la rubrique <a href="#menage" style="color:inherit">Ménage</a> : une liste par jour, semaine et mois est prête à ajouter en un clic.'));
-  const mealRow=m=>{const n=(m.ing||'').split('\n').filter(x=>x.trim()).length;return row('meals',m,n?pl(n,'ingrédient','ingrédients'):'Ajouter les ingrédients')};
+  const voir=m=>{const {url}=lien(m.url||'');return url?`<a class="voir" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Voir la recette : ${esc(m.name)}">${JOW.test(url)?'Voir sur Jow':'Voir la recette'}</a>`:''};
+  const mealRow=m=>{const n=(m.ing||'').split('\n').filter(x=>x.trim()).length;return row('meals',m,n?pl(n,'ingrédient','ingrédients'):'Ajouter les ingrédients','',voir(m))};
   set('todaymeals',ul(toCook.map(mealRow))||empty(now.length?'Tous les plats de la semaine sont faits.':'Aucun plat prévu. Remplis la liste dans <a href="#repas" style="color:inherit">Repas</a>.'));
   set('nexttrip',nt?`<ul><li><button class="main" data-a="trip" data-id="${esc(nt.id)}" data-go="1"><strong>${esc(nt.name)}</strong><small>${info(nt.date&&(g<=0?(g?'Voyage en cours':'Départ aujourd\'hui'):when(nt.date)),`${left[0]} sur ${left[1]} prêts`)}</small><span class="meter"><i style="width:${left[1]?left[0]/left[1]*100:0}%"></i></span></button></li></ul>`:empty('Aucun voyage en préparation.'));
 
@@ -500,7 +508,7 @@ const FORMS={
  people:{t:['Nouvelle personne',''],f:[['name','Prénom','text']]},
  shop:{t:['Nouvel article','Modifier l\'article'],f:[['name','Article','text']]},
  items:{t:['Nouvelle affaire','Modifier l\'affaire'],f:[['name','Affaire','text'],['who','Dans la valise de (vide : commun)','who'],['cat','Catégorie','select',CATS.map(c=>[c,c])],['always','À prévoir à chaque voyage pour cette personne','check']]},
- meals:{t:['Nouveau plat','Modifier le plat'],f:[['name','Plat','text','dishes'],['ing','Ingrédients, un par ligne','area'],['toshop','Ajouter ces ingrédients aux courses','check']]},
+ meals:{t:['Nouveau plat','Modifier le plat'],f:[['name','Plat','text','dishes'],['url','Lien de la recette (Jow ou autre)','text'],['ing','Ingrédients, un par ligne','area'],['toshop','Ajouter ces ingrédients aux courses','check']]},
  trips:{t:['Préparer un départ','Modifier le voyage'],f:[['name','Destination ou nom du voyage','text'],['folk','Qui part ?','folk'],['date','Départ','date'],['back','Retour','date'],['kind','Type de voyage','select',kindOpts,1],['kid','Avec des enfants','check',0,1],['pet','Avec un animal','check',0,1]]}};
 function openDlg(k,id,vals,isNew=!D[k][id]){
   const F=FORMS[k],v=vals||{...F.d,...D[k][id]};dlg={k,id,isNew};
@@ -514,7 +522,7 @@ function openDlg(k,id,vals,isNew=!D[k][id]){
       return `<fieldset class="pick"><legend>${l}</legend><div id="d-folk">${all.map(p=>folkRow(p,v['p:'+p]??(isNew||known.includes(p)))).join('')}</div><div class="folkadd"><input id="d-pnew" name="pnew" aria-label="Ajouter un prénom" placeholder="Ajouter un prénom" value="${esc(v.pnew||'')}" maxlength="80" autocomplete="off"><button type="button" data-a="addfolk">Ajouter</button></div></fieldset>`}
     if(ty==='who')return `<label>${l}<input ${i} value="${esc(x)}" list="people" maxlength="40" placeholder="Prénom" autocomplete="off"></label><div class="chips">${people().map(p=>`<button type="button" data-a="pick" data-id="${esc(p)}">${esc(p)}</button>`).join('')}</div>`;
     return ty==='check'?`<label class="chk"><input type="checkbox" ${i} ${x===true||(x===''&&n==='toshop'&&!v.ing)?'checked':''}>${l}</label>`:
-    `<label>${l}${ty==='area'?`<textarea ${i} rows="4" maxlength="1500">${esc(x)}</textarea>`:`<input ${i} type="${ty}" value="${esc(x)}" ${n==='name'?'required':''} ${o?`list="${o}"`:''} maxlength="160" autocomplete="off">`}</label>`}).join('');
+    `<label>${l}${ty==='area'?`<textarea ${i} rows="4" maxlength="1500">${esc(x)}</textarea>`:`<input ${i} type="${ty}" value="${esc(x)}" ${n==='name'?'required':''} ${o?`list="${o}"`:''} maxlength="${n==='url'?2000:160}" autocomplete="off">`}</label>`}).join('');
   if(k==='chores'){const f=()=>$('d-days').hidden=$('d-every').value!=='j';$('d-every').onchange=f;f()}
   if(!$('dlg').open)$('dlg').showModal();if(isNew)$('d-name').focus();
 }
@@ -541,6 +549,7 @@ $('dform').onsubmit=e=>{e.preventDefault();if(!dlg)return;const {k,id,isNew}=dlg
   if(!v.name){$('d-name').focus();return}
   if(k==='trips'&&v.date&&v.back&&v.back<v.date){$('d-back').setCustomValidity('Le retour doit être après le départ.');$('d-back').reportValidity();$('d-back').oninput=()=>$('d-back').setCustomValidity('');return}
   if(!ready){toast('Les données se chargent encore, réessaie dans un instant.');return}
+  if(k==='meals'&&v.url){const {url}=lien(v.url);if(!url){toast('Ce lien ne ressemble pas à une adresse web.');$('d-url').focus();return}v.url=url}
   const {toshop,kind,kid,pet,pnew,always,...o}=v,was=D[k][id]||{};
   const folk=[...new Set([...Object.keys(o).filter(x=>x.startsWith('p:')).filter(x=>{const y=o[x];delete o[x];return y}).map(x=>x.slice(2)),...(pnew||'').split(',').map(x=>x.trim())].filter(Boolean))];
   if(k==='chores'){const ds=o.every==='j'?WD.map(w=>w[0]).filter(d=>o['j'+d]):[];WD.forEach(w=>delete o['j'+w[0]]);
@@ -610,10 +619,11 @@ function give(p){const f=wfor;$('wdlg').close();
   const x=D[f.k][f.id];if(x)change(p?`Attribué à ${p}.`:f.k==='items'?'Affaire commune.':'Corvée à réattribuer.',[[f.k,f.id,{...x,who:p}],...addPerson(p)])}
 $('wcancel').onclick=()=>$('wdlg').close();
 $('wform').onsubmit=e=>{e.preventDefault();const n=$('wname').value.trim();if(n)give(people().find(p=>p.toLowerCase()===n.toLowerCase())||n);else $('wname').focus()};
-$$('[data-q]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const k=f.dataset.q,i=f.querySelector('input'),name=i.value.trim();if(!name)return;
+$$('[data-q]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const k=f.dataset.q,i=f.querySelector('input');let name=i.value.trim(),url='';if(!name)return;
+  if(k==='meals'){const l=lien(name);url=l.url;name=(url?l.titre||l.reste||'Recette à nommer':name).slice(0,160)}
   if(k==='people'&&people().includes(name)){toast(`${name} est déjà dans la liste.`);return}
   if(k==='tasks')addPerson($('q-taskwho').value.trim()).forEach(e=>put(...e));
-  const v=k==='people'?{name}:k==='meals'?{name,ing:'',done:false,week:plus(monday(today()),week*7),at:Date.now()}:k==='shop'?{name,done:false,at:Date.now()}:k==='tasks'?{name,done:false,cat:kc||'Autre',due:$('q-taskdue').value,who:$('q-taskwho').value.trim()}:{name,done:false,trip,cat:tc||'Divers',who:pp==='-'?'':pp,n:Date.now()};
+  const v=k==='people'?{name}:k==='meals'?{name,url,ing:'',done:false,week:plus(monday(today()),week*7),at:Date.now()}:k==='shop'?{name,done:false,at:Date.now()}:k==='tasks'?{name,done:false,cat:kc||'Autre',due:$('q-taskdue').value,who:$('q-taskwho').value.trim()}:{name,done:false,trip,cat:tc||'Divers',who:pp==='-'?'':pp,n:Date.now()};
   if(put(k,uid(),v)){i.value='';if(k==='tasks')$('q-taskdue').value=$('q-taskwho').value='';i.focus()}});
 
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
