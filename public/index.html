@@ -456,7 +456,7 @@ function render(){
   const G=[['Chaque jour',1,daily],['Chaque semaine',7,c=>!daily(c)&&(c.days?.length||c.every<=14)],['Chaque mois et plus',30,c=>!c.days?.length&&c.every>14]];
   set('chores','<div class="two">'+G.map(([n,ev,f])=>{const a=ch.filter(c=>f(c)&&mine(c));
     return `<section><div class="bar"><h3>${n}</h3><button class="txt" data-a="new" data-k="chores" data-n="${ev}" aria-label="Ajouter une corvée : ${n.toLowerCase()}">Ajouter</button></div>${a.length?`<p style="color:var(--soft)">${a.filter(c=>c.done).length} sur ${a.length} ${a.length>1?'faites':'faite'}</p>`:''}${ul(a.map(c=>
-      row('chores',c,info(c.done?(daily(c)?'Fait aujourd\'hui':'Fait, prochaine fois '+fmt(c.due)):daily(c)?'':dueTxt(c.due),ev===1?'':esc(rhythm(c)),esc(c.room)),'',whoSel(c))))||empty('Rien dans cette liste.')}</section>`}).join('')+'</div>')}
+      row('chores',c,info(c.done?(daily(c)?'Fait aujourd\'hui':'Fait, prochaine fois '+fmt(c.due)):daily(c)?'':dueTxt(c.due),ev===1?'':esc(rhythm(c)),esc(c.room)),'',whoSel(c)+`<button class="x" data-a="rmchore" data-id="${esc(c.id)}" aria-label="Supprimer la corvée : ${esc(c.name)}">×</button>`)))||empty('Rien dans cette liste.')}</section>`}).join('')+'</div>')}
   const idea=x=>!ch.some(c=>c.name===x[0]);
   $('starterbox').hidden=!STARTERS.some(idea);
   set('starters',IDEAS.map(([n,a],g)=>{const l=a.filter(idea);return l.length?`<section><div class="bar"><h3>${n}</h3><button class="txt" data-a="startall" data-n="${g}">Ajouter les ${l.length}</button></div><ul>${l.map(x=>`<li><button class="main" data-a="starter" data-n="${STARTERS.indexOf(x)}"><strong>${esc(x[0])}</strong><small>${info(x[3]===undefined?'':'le '+WD.find(w=>w[0]===x[3])[2],esc(x[1]))}</small></button></li>`).join('')}</ul></section>`:''}).join(''));
@@ -569,6 +569,7 @@ const newChore=s=>['chores',uid(),{name:s[0],room:s[1],every:s[2],who:'',last:''
 const ACT={
  new:b=>openDlg(b.dataset.k,uid(),b.dataset.n?{every:+b.dataset.n}:undefined,true),
  edit:b=>openDlg(b.dataset.k,b.dataset.id),
+ rmchore:b=>{const x=D.chores[b.dataset.id];if(x)change(`« ${x.name} » supprimée partout.`,[['chores',b.dataset.id,null]])},
  drop:b=>{const x=D.items[b.dataset.id];if(x)change(`« ${x.name} » retiré de ce voyage.`,[['items',b.dataset.id,null]])},
  assign:b=>openWho({k:b.dataset.k,id:b.dataset.id}),
  give:b=>give(b.dataset.id),
