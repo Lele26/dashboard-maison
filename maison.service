@@ -1,0 +1,16 @@
+# À copier dans /etc/systemd/system/ (sans Docker). Adapte User et les chemins.
+[Unit]
+Description=Tableau de bord maison
+After=network.target
+
+[Service]
+User=maison
+WorkingDirectory=/opt/maison
+ExecStart=/usr/bin/python3 /opt/maison/server.py --port 8080
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/maison/data
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+services:
+  maison:
+    build: .
+    container_name: maison
+    restart: unless-stopped
+    init: true
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "8080:8080" # port du serveur : port du conteneur
+    environment:
+      MAISON_NOMS: "" # nom de domaine interne éventuel, ex. maison.exemple.fr
+    volumes:
+      - ./data:/app/data
