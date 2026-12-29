@@ -400,8 +400,9 @@ function render(){
     const late=x=>x.due&&x.due<t?'<span class="w8 hot">En retard</span>':'',did=ch.filter(c=>history(c).includes(t)).length;
     $('tvmn').textContent=chDue.length+did?`${did} sur ${chDue.length+did}`:'';
     fit('tvm',chDue.map(c=>line('chores',c,late(c)+who(c))),did?'Tout est fait, bravo !':'Rien à faire aujourd\'hui.');
+    const buyTxt=toBuy.length?'À acheter : '+toBuy.map(x=>x.name).join(', '):'';
+    if($('tvs').textContent!==buyTxt||$('tvs').hidden===!!buyTxt){$('tvs').hidden=!buyTxt;$('tvs').textContent=buyTxt;$('tvr')._h=null} // sa hauteur change la place du menu
     fit('tvr',toCook.map(m=>line('meals',m,'')),'Aucun plat prévu cette semaine.');
-    $('tvs').hidden=!toBuy.length;$('tvs').textContent='À acheter : '+toBuy.map(x=>x.name).join(', ');
     fit('tvt',open.map(x=>`<button data-a="tick" data-k="tasks" data-id="${esc(x.id)}" aria-label="Fait : ${esc(x.name)}"><i></i><b>${esc(x.name)}<small class="${x.due&&x.due<t?'hot':''}">${info(x.due&&(x.due<t?'En retard':when(x.due)),esc(x.who))}</small></b></button>`),'Aucune tâche en attente.');
     set('tvd',nt?`<strong>${esc(nt.name)}</strong><span>${nt.date?(g<0?'Voyage en cours':g===0?'C\'est aujourd\'hui !':when(nt.date)+(g<7?', '+fmt(nt.date):'')):'Date à choisir'}</span><span>${left[0]} sur ${left[1]} prêts</span><span class="meter"><i style="width:${left[1]?left[0]/left[1]*100:0}%"></i></span><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${PIC.departs}</svg>`:`<span>Aucun départ prévu.</span><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${PIC.departs}</svg>`);
   }
