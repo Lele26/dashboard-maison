@@ -103,11 +103,11 @@ dialog .bar{margin-top:20px}
 </section>
 
 <section data-v="menage" hidden>
-  <header class="head pink"><div class="w"><div><h2>Ménage</h2><p>Coche quand c'est fait : la prochaine date se calcule toute seule.</p></div><svg data-pic="menage"></svg></div></header>
+  <header class="head pink"><div class="w"><div><h2>Ménage</h2><p>Coche quand c'est fait : chaque corvée revient toute seule à la bonne date.</p></div><svg data-pic="menage"></svg></div></header>
   <div class="w body">
     <div><div class="bar"><h3 id="choresum"></h3><button class="go" data-a="new" data-k="chores">Ajouter une corvée</button></div>
-    <div class="chips" data-people></div><div id="chores"></div></div>
-    <div id="starterbox"><div class="bar"><h3>Corvées proposées</h3><button data-a="startall" data-n="all">Tout ajouter</button></div><p class="empty">Touche une corvée pour l'ajouter. Celles de la semaine ont un jour conseillé et celles du mois sont étalées, pour ne pas tout faire d'un coup.</p><div class="two" id="starters"></div></div>
+    <div class="chips" data-people></div><div id="chores" class="two" style="margin-top:20px"></div></div>
+    <div id="starterbox"><div class="bar"><h3>Autres corvées proposées</h3><button data-a="startall" data-n="all">Tout ajouter</button></div><p class="empty">Touche une corvée pour l'ajouter. Celles de la semaine ont un jour conseillé et celles du mois sont étalées, pour ne pas tout faire d'un coup.</p><div class="two" id="starters"></div></div>
     <div style="max-width:720px"><h3>Qui participe</h3>
     <form class="quick" data-q="people"><input id="q-person" aria-label="Prénom" placeholder="Prénom" required maxlength="40" autocomplete="off"><button class="go">Ajouter</button></form><div id="family"></div></div>
   </div>
@@ -150,6 +150,42 @@ dialog .bar{margin-top:20px}
 <div id="toast" role="status" hidden><span></span><button class="txt" id="undo">Annuler</button></div>
 <datalist id="people"></datalist><datalist id="places"></datalist><datalist id="dishes"></datalist>
 
+<!-- Corvées créées d'office : [nom, pièce, tous les n jours, jour conseillé (0 = dimanche)]. Lu aussi par server.py. -->
+<script type="application/json" id="corvees">
+[
+ ["Chaque jour", [
+  ["Faire la vaisselle", "Cuisine", 1],
+  ["Nettoyer le plan de travail", "Cuisine", 1],
+  ["Passer un coup de balai", "Cuisine", 1],
+  ["Faire les lits", "Chambre", 1],
+  ["Aérer les pièces", "Toute la maison", 1],
+  ["Ranger ce qui traîne", "Salon", 1]
+ ]],
+ ["Chaque semaine", [
+  ["Lancer une lessive", "Buanderie", 7, 1],
+  ["Nettoyer les toilettes", "Toilettes", 7, 2],
+  ["Sortir les poubelles", "Cuisine", 7, 3],
+  ["Trier le frigo avant les courses", "Cuisine", 7, 4],
+  ["Nettoyer la douche et le lavabo", "Salle de bain", 7, 5],
+  ["Passer l'aspirateur", "Salon", 7, 6],
+  ["Laver les sols", "Toute la maison", 7, 6],
+  ["Changer les draps", "Chambre", 7, 0],
+  ["Faire la poussière", "Salon", 7, 0],
+  ["Changer les serviettes", "Salle de bain", 7, 0]
+ ]],
+ ["Chaque mois", [
+  ["Vider et laver le frigo", "Cuisine", 30],
+  ["Détartrer la bouilloire et les robinets", "Cuisine", 30],
+  ["Nettoyer le lave-linge et son joint", "Buanderie", 30],
+  ["Nettoyer le four", "Cuisine", 30],
+  ["Laver les vitres", "Toute la maison", 30],
+  ["Dépoussiérer plinthes et luminaires", "Toute la maison", 30],
+  ["Aspirer sous les meubles et le canapé", "Salon", 30],
+  ["Nettoyer les poubelles", "Cuisine", 30],
+  ["Vérifier les aérations", "Salle de bain", 30]
+ ]]
+]
+</script>
 <script>
 {
 const $=i=>document.getElementById(i), $$=s=>[...document.querySelectorAll(s)];
@@ -168,13 +204,7 @@ const pl=(n,a,b)=>n+' '+(n>1?b:a);
 /* ---------- contenus de départ ---------- */
 const VIEWS=[['accueil','Accueil'],['menage','Ménage'],['repas','Repas'],['taches','Tâches'],['departs','Départs']];
 const EVERY=[['j','Certains jours de la semaine'],[1,'Tous les jours'],[2,'Tous les 2 jours'],[3,'Tous les 3 jours'],[7,'Toutes les semaines'],[14,'Toutes les 2 semaines'],[30,'Tous les mois'],[90,'Tous les 3 mois'],[180,'Tous les 6 mois'],[365,'Tous les ans']];
-// [corvée, pièce, tous les n jours, jour conseillé (0 = dimanche)]
-const IDEAS=[['Chaque jour',[
-  ['Faire la vaisselle','Cuisine',1],['Nettoyer le plan de travail','Cuisine',1],['Passer un coup de balai','Cuisine',1],['Faire les lits','Chambre',1],['Aérer les pièces','Toute la maison',1],['Ranger ce qui traîne','Salon',1]]],
- ['Chaque semaine',[
-  ['Lancer une lessive','Buanderie',7,1],['Nettoyer les toilettes','Toilettes',7,2],['Sortir les poubelles','Cuisine',7,3],['Trier le frigo avant les courses','Cuisine',7,4],['Nettoyer la douche et le lavabo','Salle de bain',7,5],['Passer l\'aspirateur','Salon',7,6],['Laver les sols','Toute la maison',7,6],['Changer les draps','Chambre',7,0],['Faire la poussière','Salon',7,0],['Changer les serviettes','Salle de bain',7,0]]],
- ['Chaque mois',[
-  ['Vider et laver le frigo','Cuisine',30],['Détartrer la bouilloire et les robinets','Cuisine',30],['Nettoyer le lave-linge et son joint','Buanderie',30],['Nettoyer le four','Cuisine',30],['Laver les vitres','Toute la maison',30],['Dépoussiérer plinthes et luminaires','Toute la maison',30],['Aspirer sous les meubles et le canapé','Salon',30],['Nettoyer les poubelles','Cuisine',30],['Vérifier les aérations','Salle de bain',30]]]];
+const IDEAS=JSON.parse($('corvees').textContent);
 const STARTERS=IDEAS.flatMap(g=>g[1]);
 const WD=[[1,'lun','lundi'],[2,'mar','mardi'],[3,'mer','mercredi'],[4,'jeu','jeudi'],[5,'ven','vendredi'],[6,'sam','samedi'],[0,'dim','dimanche']];
 const CATS=['Vêtements','Toilette','Papiers et argent','Électronique','Activités','Enfants','Animal','Avant de fermer la maison'];
@@ -240,7 +270,7 @@ async function home(){
     es.onerror=()=>{say('Connexion au serveur de la maison perdue. Reconnexion en cours…');if(es.readyState===2)setTimeout(listen,5000)}};
   listen();
 }
-function local(t){try{const s=JSON.parse(localStorage.getItem('maison-v1')||'{}');COLS.forEach(c=>D[c]=s[c]||{})}catch{}ready=true;say(t);later()}
+function local(t){try{const brut=localStorage.getItem('maison-v1'),s=JSON.parse(brut||'{}');COLS.forEach(c=>D[c]=s[c]||{});if(!brut)STARTERS.forEach((x,i)=>D.chores['base-'+i]=newChore(x)[2])}catch{}ready=true;say(t);later()}
 const list=c=>Object.entries(D[c]).map(([id,v])=>({id,...v}));
 
 /* ---------- message et annulation ---------- */
@@ -255,7 +285,8 @@ function change(t,edits){ // [[collection,id,valeur]]
 /* ---------- affichage ---------- */
 let trip=null,week=0,person='',dlg=null;
 const next=(s,ds)=>{while(!ds.includes(day(s).getDay()))s=plus(s,1);return s}; // premier jour choisi à partir de s
-const due=c=>c.days?.length?next(c.last?plus(c.doneFor||c.last,1):c.from||today(),c.days):c.last?plus(c.last,+c.every||7):c.from||today();
+const daily=c=>c.days?.length?c.days.length===7:+c.every===1;
+const due=c=>daily(c)?(c.last>=today()?plus(today(),1):today()):c.days?.length?next(c.last?plus(c.doneFor||c.last,1):c.from||today(),c.days):c.last?plus(c.last,+c.every||7):c.from||today();
 const rhythm=c=>{const n=WD.filter(w=>c.days?.includes(w[0])).map(w=>w[2]);return n.length===7?'tous les jours':n.length?'le '+(n.length>1?n.slice(0,-1).join(', le ')+' et le ':'')+n.at(-1):(EVERY.find(e=>e[0]==c.every)||[0,`Tous les ${c.every} jours`])[1].toLowerCase()};
 const monday=s=>plus(s,-((day(s).getDay()+6)%7));
 const mealsOf=w=>list('meals').filter(m=>(m.week||monday(m.id.slice(0,10)))===w).sort((a,b)=>!!a.done-!!b.done||(a.at||0)-(b.at||0)); // sans week : ancien format jour-repas
@@ -264,7 +295,7 @@ const addPerson=n=>n&&!list('people').some(p=>p.name===n)?[['people',uid(),{name
 const addShop=t=>{const have=new Set(list('shop').filter(x=>!x.done).map(x=>x.name.toLowerCase()));
   return (t||'').split('\n').map(x=>x.trim()).filter(x=>x&&!have.has(x.toLowerCase())&&have.add(x.toLowerCase())).map((name,i)=>['shop',uid(),{name,done:false,at:Date.now()+i}])};
 const byDue=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.name.localeCompare(b.name,'fr');
-const chores=()=>list('chores').map(c=>({...c,due:due(c)})).sort(byDue);
+const chores=()=>list('chores').map(c=>({...c,due:due(c),done:!!c.last&&due(c)>today()})).sort(byDue);
 const tasks=()=>list('tasks').sort(byDue);
 const trips=()=>list('trips').sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
 const nextTrip=()=>trips().find(t=>!t.date||(t.back||t.date)>=today());
@@ -275,7 +306,7 @@ const ul=a=>a.length?`<ul>${a.join('')}</ul>`:'';
 const empty=t=>`<p class="empty">${t}</p>`;
 const dueTxt=d=>d?`<span class="${gap(d)<0?'late':''}">${when(d)}</span>`:'';
 const info=(...a)=>a.filter(Boolean).join(', ');
-const choreRow=c=>row('chores',c,info(c.last?dueTxt(c.due):'À faire une première fois',esc(c.room),esc(c.who)));
+const choreRow=c=>row('chores',c,info(dueTxt(c.due),esc(c.room),esc(c.who)));
 const taskRow=t=>row('tasks',t,info(!t.done&&dueTxt(t.due),esc(t.who)));
 const set=(id,h)=>{const e=typeof id==='string'?$(id):id;if(e._h===h)return;const f=e.contains(document.activeElement)?document.activeElement.dataset:null;e._h=h;e.innerHTML=h;
   if(f?.a)[...e.querySelectorAll('[data-a]')].find(b=>b.dataset.a===f.a&&b.dataset.id===f.id&&b.dataset.k===f.k&&b.dataset.n===f.n)?.focus()};
@@ -311,9 +342,11 @@ function render(){
   set('family',ul(ppl.map(p=>{const n=ch.filter(c=>c.who===p).length;return `<li><span style="flex:1;padding:7px 4px"><strong>${esc(p)}</strong><small>${n?pl(n,'corvée attribuée','corvées attribuées'):'Aucune corvée attribuée'}</small></span><button class="txt" data-a="rmperson" data-id="${esc(p)}">Retirer</button></li>`}))||empty('Ajoute les prénoms de la maison pour leur attribuer des corvées.'));
 
   /* ménage */
-  $('choresum').textContent=chDue.length?pl(chDue.length,'corvée à faire','corvées à faire'):ch.length?'Tout est propre':'Aucune corvée pour l\'instant';
-  set('chores',ul(ch.filter(mine).map(c=>{const span=c.last?gap(c.due)-gap(c.last):0,p=span>0?Math.min(100,Math.max(0,-gap(c.last)/span*100)):c.due<=t?100:0;
-    return row('chores',c,info(c.last||c.due>t?dueTxt(c.due):'À faire une première fois',esc(rhythm(c)),esc(c.room)),`<span class="meter"><i class="${p>=100?'full':''}" style="width:${p}%"></i></span>`,whoSel(c))}))||empty('Ajoute tes propres corvées, ou choisis parmi celles proposées ci-dessous.'));
+  $('choresum').textContent=chDue.length?pl(chDue.length,'corvée à faire','corvées à faire'):ch.length?'Tout est fait pour aujourd\'hui':'Aucune corvée pour l\'instant';
+  const G=[['Chaque jour',1,daily],['Chaque semaine',7,c=>!daily(c)&&(c.days?.length||c.every<=14)],['Chaque mois et plus',30,c=>!c.days?.length&&c.every>14]];
+  set('chores',G.map(([n,ev,f])=>{const a=ch.filter(c=>f(c)&&mine(c));
+    return `<section><div class="bar"><h3>${n}</h3><button class="txt" data-a="new" data-k="chores" data-n="${ev}" aria-label="Ajouter une corvée : ${n.toLowerCase()}">Ajouter</button></div>${a.length?`<p style="color:var(--soft)">${a.filter(c=>c.done).length} sur ${a.length} ${a.length>1?'faites':'faite'}</p>`:''}${ul(a.map(c=>
+      row('chores',c,info(c.done?(daily(c)?'Fait aujourd\'hui':'Fait, prochaine fois '+fmt(c.due)):daily(c)?'':dueTxt(c.due),ev===1?'':esc(rhythm(c)),esc(c.room)),'',whoSel(c))))||empty('Rien dans cette liste.')}</section>`}).join(''));
   const idea=x=>!ch.some(c=>c.name===x[0]);
   $('starterbox').hidden=!STARTERS.some(idea);
   set('starters',IDEAS.map(([n,a],g)=>{const l=a.filter(idea);return l.length?`<section><div class="bar"><h3>${n}</h3><button class="txt" data-a="startall" data-n="${g}">Ajouter les ${l.length}</button></div><ul>${l.map(x=>`<li><button class="main" data-a="starter" data-n="${STARTERS.indexOf(x)}"><strong>${esc(x[0])}</strong><small>${info(x[3]===undefined?'':'le '+WD.find(w=>w[0]===x[3])[2],esc(x[1]))}</small></button></li>`).join('')}</ul></section>`:''}).join(''));
@@ -373,7 +406,7 @@ $('dform').onsubmit=e=>{e.preventDefault();if(!dlg)return;const {k,id,isNew,targ
   if(k==='chores'){const ds=o.every==='j'?WD.map(w=>w[0]).filter(d=>o['j'+d]):[];WD.forEach(w=>delete o['j'+w[0]]);
     if(o.every==='j'&&!ds.length){toast('Choisis au moins un jour.');$('d-j1').focus();return}
     o.every=ds.length?7:+o.every;o.days=ds;
-    if(String(ds)!==String(was.days||[])||o.last!==(was.last||'')){o.doneFor='';o.from=today()}}
+    if(String(ds)!==String(was.days||[])||o.last!==(was.last||'')){o.doneFor='';o.prev=null;o.from=today()}}
   const ed=[[k,id,{...was,...o}],...addPerson(o.who)];
   if(target&&D.chores[target])ed.push(['chores',target,{...D.chores[target],who:v.name}]);
   if(k==='people'&&people().includes(v.name))ed.shift();
@@ -388,7 +421,7 @@ $('dform').onsubmit=e=>{e.preventDefault();if(!dlg)return;const {k,id,isNew,targ
 // les corvées du mois démarrent à 3 jours d'intervalle
 const newChore=s=>['chores',uid(),{name:s[0],room:s[1],every:s[2],who:'',last:'',days:s[3]===undefined?[]:[s[3]],from:s[2]===30?plus(today(),IDEAS[2][1].indexOf(s)*3+1):today()}];
 const ACT={
- new:b=>openDlg(b.dataset.k,uid()),
+ new:b=>openDlg(b.dataset.k,uid(),b.dataset.n?{every:+b.dataset.n}:undefined,true),
  edit:b=>openDlg(b.dataset.k,b.dataset.id),
  assign:()=>{},
  pick:b=>{$('d-who').value=b.dataset.id},
@@ -396,7 +429,9 @@ const ACT={
  carry:()=>{const w=plus(monday(today()),week*7);change('Plats repris.',mealsOf(plus(w,-7)).filter(m=>!m.done).map(({id,...m})=>['meals',id,{...m,week:w}]))},
  again:b=>{const m=D.meals[b.dataset.id];if(m)change(m.ing?'Plat ajouté, ingrédients mis dans les courses.':'Plat ajouté.',[['meals',uid(),{name:m.name,ing:m.ing||'',week:plus(monday(today()),week*7),done:false,at:Date.now()}],...addShop(m.ing)])},
  tick:b=>{const {k,id}=b.dataset,x=D[k][id];if(!x)return;
-   if(k==='chores'){const d=due(x),n={...x,last:today(),doneFor:x.days?.length&&d>today()?d:today()};change(`Fait. Prochaine fois : ${fmt(due(n),{weekday:'long',day:'numeric',month:'long'})}.`,[[k,id,n]])}
+   if(k==='chores'){const d=due(x);
+     if(x.last&&d>today()){const [last,doneFor]=x.prev||['',''];change('Corvée remise à faire.',[[k,id,{...x,last,doneFor,prev:null}]]);return}
+     const n={...x,last:today(),doneFor:x.days?.length&&d>today()?d:today(),prev:[x.last||'',x.doneFor||'']};change(`Fait. Prochaine fois : ${fmt(due(n),{weekday:'long',day:'numeric',month:'long'})}.`,[[k,id,n]])}
    else change(k==='tasks'&&!x.done?'Tâche terminée.':'',[[k,id,{...x,done:!x.done,...(k==='tasks'?{doneAt:x.done?'':new Date().toISOString()}:{})}]])},
  starter:b=>change('Corvée ajoutée.',[newChore(STARTERS[b.dataset.n])]),
  startall:b=>change('Corvées ajoutées.',(b.dataset.n==='all'?STARTERS:IDEAS[b.dataset.n][1]).filter(s=>!list('chores').some(c=>c.name===s[0])).map(newChore)),
@@ -421,6 +456,7 @@ $$('[data-q]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const k=f.dataset.q,
 $('q-itemcat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+let shown=today();setInterval(()=>{if(shown!==today()){shown=today();render()}},30000); // nouveau jour sur un écran resté allumé
 
 /* ---------- démarrage, avec reprise de la saisie en cours ---------- */
 const start=s=>{s=s||{};trip=s.trip||null;week=s.week||0;person=s.person||'';

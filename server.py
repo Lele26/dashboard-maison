@@ -13,7 +13,7 @@ import re
 import shutil
 import sys
 import threading
-from datetime import date
+from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -37,6 +37,20 @@ def adresse_locale(texte):
     return any(ip in r for r in RESEAUX if r.version == ip.version)
 
 
+def corvees_de_base():
+    """Listes par jour, semaine et mois, décrites dans le bloc « corvees » de index.html."""
+    page = (ICI / "public" / "index.html").read_text(encoding="utf-8")
+    groupes = json.loads(re.search(r'id="corvees">(.*?)</script>', page, re.S).group(1))
+    corvees = {}
+    for _, liste in groupes:
+        for rang, (nom, piece, tous_les, *jour) in enumerate(liste):
+            decalage = rang * 3 + 1 if tous_les == 30 else 0  # celles du mois sont étalées
+            corvees[f"base-{len(corvees)}"] = {
+                "name": nom, "room": piece, "every": tous_les, "who": "", "last": "", "days": jour,
+                "from": (date.today() + timedelta(days=decalage)).isoformat()}
+    return corvees
+
+
 class Donnees:
     """Données en mémoire, écrites sur le disque à chaque changement."""
 
@@ -51,6 +65,10 @@ class Donnees:
             # Un fichier illisible arrête le démarrage : on ne l'écrase jamais.
             lu = json.loads(self.fichier.read_text(encoding="utf-8"))
         self.tout = {c: dict(lu.get(c, {})) for c in COLLECTIONS}
+        if not lu.get("corvees_creees"):  # une seule fois : ce qui est supprimé ensuite ne revient pas
+            if not self.tout["chores"]:
+                self.tout["chores"] = corvees_de_base()
+            self._ecrire(self.tout)
 
     def _ecrire(self, tout):
         copies = self.dossier / "sauvegardes"
@@ -62,7 +80,7 @@ class Donnees:
                 vieux.unlink()
         temp = self.dossier / "maison.json.tmp"
         with open(temp, "w", encoding="utf-8") as f:
-            json.dump(tout, f, ensure_ascii=False, indent=1)
+            json.dump({**tout, "corvees_creees": True}, f, ensure_ascii=False, indent=1)
             f.flush()
             os.fsync(f.fileno())
         os.replace(temp, self.fichier)
@@ -239,6 +257,8 @@ def main():
         donnees = Donnees(o.donnees)
     except ValueError as e:
         sys.exit(f"{o.donnees}/maison.json est illisible ({e}). Remets une copie du dossier sauvegardes.")
+    except OSError as e:
+        sys.exit(f"Impossible de lire ou d'écrire dans {o.donnees} : {e}")
     s = Serveur((o.hote, o.port), Requete)
     s.donnees, s.noms = donnees, {n.strip().lower() for n in o.nom}
     print(f"Tableau de bord maison : http://localhost:{o.port}", flush=True)

@@ -27,6 +27,11 @@ Pour un simple essai, sur n'importe quel système : `python3 server.py` (`python
 Ouvre ensuite `http://ADRESSE-DU-SERVEUR:8080` depuis un appareil du réseau, par exemple `http://192.168.1.20:8080`.
 Donne une adresse IP fixe au serveur dans ta box pour que le lien ne change pas.
 
+## Corvées de départ
+
+Au premier démarrage, le serveur crée 25 corvées par jour, semaine et mois, si la liste est vide. Elles se modifient et se
+suppriment ensuite dans le site. Pour changer la liste de départ, édite le bloc `corvees` de `public/index.html` avant.
+
 ## Rester privé
 
 - Ne redirige pas le port 8080 dans la box ou le routeur : c'est ce qui garde le site hors d'Internet.
