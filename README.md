@@ -19,6 +19,10 @@ Copie ce dossier sur le serveur, puis choisis une des deux méthodes.
 Stacks > Add stack > Repository, avec l'adresse de ce dépôt, la référence `refs/heads/main` et `docker-compose.portainer.yml` comme
 « Compose path ». Pour un autre port que 8080, ajoute la variable `MAISON_PORT`. Les données sont dans le volume `maison-data`.
 
+**Reprendre des données existantes**
+
+Depuis le PC qui les a dans `data/maison.json`, une fois le nouveau site lancé : `python copier.py http://ADRESSE-DU-SERVEUR:8080`
+
 **Sans Docker (Linux)**
 
     sudo useradd --system maison
