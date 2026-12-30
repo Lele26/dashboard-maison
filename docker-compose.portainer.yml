@@ -1,0 +1,20 @@
+# Pour Portainer : Stacks > Add stack > Repository, avec ce fichier comme « Compose path ».
+# Les données sont dans un volume Docker, gardé quand la stack est mise à jour.
+services:
+  maison:
+    build: .
+    container_name: maison
+    restart: unless-stopped
+    init: true
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "${MAISON_PORT:-8080}:8080" # variable MAISON_PORT pour changer de port
+    environment:
+      MAISON_NOMS: "${MAISON_NOMS:-}"
+    volumes:
+      - maison-data:/app/data
+
+volumes:
+  maison-data:
+    name: maison-data
